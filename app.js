@@ -1,13 +1,9 @@
-
-
- 
 (function (win, doc) {
   var paths = ['/guides/bond-yield-structure/', '/guides/bond-yield-structure/index.html'];
   if (paths.indexOf(win.location.pathname) === -1 || win.__chaedaGuideAcquisitionBootstrap) return;
   var source = doc.currentScript && doc.currentScript.src;
   var base;
   try { base = new URL(source, win.location.href); } catch (error) { return; }
-   
   if (!source || base.origin !== win.location.origin || !/\/app\.js$/.test(base.pathname)) return;
   var page = doc.body.getAttribute('data-page');
   if (['home', 'coupon-vs-yield', 'bond-yield-structure'].indexOf(page) === -1) doc.body.setAttribute('data-page', 'bond-yield-structure');
@@ -46,18 +42,14 @@
   var el = function (id) { return document.getElementById(id); };
   var won = function (n) { return n.toLocaleString('ko-KR') + '원'; };
   var DemoCalc = window.CHAEDA_DEMO_CALCULATOR;
-   
   var ico = function (name, cls) {
     return '<span class="ms' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + name + '</span>';
   };
-
-  
 
   var BASE = document.body.getAttribute('data-base') || '';
   var href = function (file) { return BASE + file; };
   var feedbackHost = ['chaeda.kr', 'www.chaeda.kr', 'localhost', '127.0.0.1', '[::1]', '::1'].indexOf(window.location.hostname.toLowerCase()) !== -1;
 
-   
   var FEATURE_ICON = {
     browse: 'travel_explore', detail: 'query_stats', holdings: 'account_balance_wallet',
     income: 'savings', alerts: 'notifications_active', watch: 'compare_arrows'
@@ -65,7 +57,6 @@
   var TAB_ICON = { browse: 'explore', holdings: 'account_balance_wallet', watch: 'favorite', alerts: 'settings' };
   var CARD_ICON = { 0: 'mail', 1: 'schedule', 2: 'smartphone' };
 
-   
   var STORE_SVG = {
     apple: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor">' +
       '<path d="M16.7 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.9-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 6.9 1.2 9.2.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.6-1-2.6-3.6zM14.4 5.9c.6-.8 1-1.8.9-2.9-.9.1-2 .6-2.6 1.4-.6.7-1 1.7-.9 2.7 1 .1 2-.4 2.6-1.2z"/></svg>',
@@ -73,7 +64,6 @@
       '<path d="M4.5 3.2c-.3.3-.5.7-.5 1.3v15c0 .6.2 1 .5 1.3l8-7.8-8-7.8zm9.2 6.6L6.3 2.6l9.6 5.4-2.2 1.8zm0 4.4 2.2 1.8-9.6 5.4 7.4-7.2zm3.5-3.4 2.9 1.6c.6.3.6 1 0 1.4l-2.9 1.6-2.4-2.3 2.4-2.3z"/></svg>'
   };
 
-   
   function closeDrops(hdr) {
     Array.prototype.forEach.call(hdr.querySelectorAll('.navdrop.is-open'), function (d) {
       d.classList.remove('is-open');
@@ -129,12 +119,8 @@
         '<span class="copy">' + esc(C.footer.copyright) + '</span>' +
         '</div></div>';
     }
-    
-
-
   }
 
-   
   var state = {
     feature: C.features[0].key,
     chip: C.preview.browse.chips[0],
@@ -363,7 +349,6 @@
       '<aside class="demo-coach"><span>앱 화면을 직접 눌러보세요</span><h3>' + esc(D.steps[state.demoStep]) + '</h3><p>' + (state.demoStep === 0 ? '목록에서 궁금한 채권을 선택하세요.' : state.demoStep === 1 ? '금액을 바꾸고 예상 수익을 계산하세요.' : state.demoStep === 2 ? '계산 가정을 확인하고 보유채권으로 등록하세요.' : '등록한 채권의 금액과 일정을 확인하세요.') + '</p><button type="button" data-demo-reset>' + ico('restart_alt') + esc(D.startOver) + '</button></aside></div></div>';
   }
 
-   
   function home() {
     var H = C.hero;
     el('hero').innerHTML = '<div class="wrap"><div>' +
@@ -390,7 +375,6 @@
     el('status').innerHTML = '<span>' + esc(C.preview.statusTime) + '</span>' +
       '<span style="display:flex;gap:4px;align-items:center">' + ico('signal_cellular_alt', '') +
       ico('wifi', '') + ico('battery_full', '') + '</span>';
-     
     el('tabbar').setAttribute('role', 'tablist');
     el('tabbar').innerHTML = C.preview.tabs.map(function (t) {
       return '<button class="tab" role="tab" data-tab="' + esc(t.key) + '">' +
@@ -443,7 +427,6 @@
     });
   }
 
-   
   function support() {
     var S = C.support;
     el('title').textContent = S.title;
@@ -466,7 +449,6 @@
     }).join('');
   }
 
-   
   function item(it) {
     if (typeof it === 'string') return '<li>' + esc(it) + '</li>';
     var body = esc(it.text);
@@ -483,8 +465,6 @@
     if (b.type === 'ol') return '<ol>' + b.items.map(item).join('') + '</ol>';
     if (b.type === 'ul') return '<ul>' + b.items.map(item).join('') + '</ul>';
     if (b.type === 'table') {
-      
-
       return '<div class="tbl" role="table">' + b.rows.map(function (r, ri) {
         var cell = ri === 0 ? 'columnheader' : 'cell';
         return '<div class="tr" role="row" style="grid-template-columns:' + esc(b.cols) + '">' +
@@ -496,7 +476,6 @@
     return '';
   }
 
-   
   function deleteAccount() {
     var D = C.deleteAccount;
     el('title').textContent = D.title;
@@ -518,7 +497,6 @@
     }).join('');
   }
 
-   
   function privacy() {
     var P = C.privacy;
     el('title').textContent = P.title;
@@ -527,8 +505,6 @@
       return '<p class="lede">' + esc(p) + '</p>';
     }).join('');
     el('tocLabel').textContent = P.tocLabel;
-    
-
     function slug(s, i) {
       var m = String(s.title).match(/^\s*(\d+)\./);
       return m ? 's' + m[1] : 's' + (i + 1);
@@ -542,8 +518,6 @@
         (s.blocks || []).map(block).join('') + '</section>';
     }).join('');
   }
-
-  
 
   function guardIconFont() {
     if (!document.fonts || !document.fonts.load) { return; }

@@ -1,4 +1,3 @@
- 
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -20,7 +19,6 @@
     return '';
   }
 
-   
   function isOperator(item) {
     return !!item && Object.prototype.hasOwnProperty.call(item, 'authorRole') && item.authorRole === 'operator';
   }
@@ -256,7 +254,6 @@
       if (minutes < 1440) return Math.floor(minutes / 60) + '시간 전';
       return Math.floor(minutes / 1440) + '일 전';
     }
-     
     function cardTone(id) {
       return Array.from(String(id)).reduce(function (sum, char) { return sum + char.codePointAt(0); }, 0) % 5;
     }
@@ -366,7 +363,6 @@
     var status = element('div', 'fb-feed-status'); status.setAttribute('role', 'status'); section.appendChild(status);
     var refresh = element('button', 'fb-text-button fb-refresh', '새로 불러오기'); refresh.type = 'button';
     refresh.addEventListener('click', function () { loadMessages(true); }); heading.appendChild(refresh);
-     
     var board = element('div', 'fb-board'); board.appendChild(composer({}));
     var feed = element('ol', 'fb-feed'); feed.setAttribute('role', 'list'); board.appendChild(feed); section.appendChild(board);
     var moreWrap = element('div', 'fb-more-wrap'); section.appendChild(moreWrap); local.appendChild(section); local.appendChild(operatorGuide);

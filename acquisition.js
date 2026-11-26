@@ -1,4 +1,3 @@
- 
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -9,7 +8,6 @@
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
 
-   
   var ALLOWED = {
     utm_source: ['instagram', 'naver_blog', 'naver_cafe', 'ppomppu', 'threads', 'youtube', 'google', 'naver', 'newsletter', 'kakao'],
     utm_medium: ['organic_social', 'organic_search', 'community', 'referral', 'email', 'cpc'],
@@ -31,7 +29,6 @@
       var values = params.getAll(key);
       if (values.length === 1 && ALLOWED[key].indexOf(values[0]) !== -1) clean[key] = values[0];
     });
-     
     if (!clean.utm_source || !clean.utm_medium) return {};
     return clean;
   }
@@ -48,7 +45,6 @@
     var url;
     var current;
     try { url = new URL(href, base); current = new URL(base); } catch (error) { return href; }
-     
     if (url.origin !== current.origin || PATHS.indexOf(url.pathname) === -1) return href;
     var targetCampaign = readCampaign(url.search);
     var selected = Object.keys(campaign || {}).length ? campaign : targetCampaign;
@@ -79,12 +75,9 @@
       installed = true;
       var campaign = readCampaign(win.location.search);
       var canonical = withCampaign(win.location.href, win.location.href, campaign);
-       
       if (win.history && typeof win.history.replaceState === 'function') {
-        try { win.history.replaceState(win.history.state, '', canonical); } catch (error) {   }
+        try { win.history.replaceState(win.history.state, '', canonical); } catch (error) { }
       }
-       
-       
       if (typeof doc.querySelectorAll === 'function') {
         Array.prototype.forEach.call(doc.querySelectorAll('a[href]'), function (anchor) {
           var href = anchor.getAttribute('href');
@@ -100,9 +93,8 @@
         if (typeof win.CustomEvent === 'function' && typeof win.dispatchEvent === 'function') {
           win.dispatchEvent(new win.CustomEvent('chaeda:acquisition', { detail: { event: record.event, properties: Object.assign({}, record.properties) } }));
         }
-         
         if (adapter) {
-          try { adapter(record.event, Object.assign({}, record.properties)); } catch (error) {   }
+          try { adapter(record.event, Object.assign({}, record.properties)); } catch (error) { }
         }
       }
 

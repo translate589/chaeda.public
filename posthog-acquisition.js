@@ -1,4 +1,3 @@
- 
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -81,7 +80,6 @@
         state.dropped += 1;
         return;
       }
-       
       var safe = acquisition.buildEvent(name, input && input.page, input, input);
       if (!safe) { state.dropped += 1; return; }
       var properties = Object.assign({}, safe.properties, {

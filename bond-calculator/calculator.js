@@ -1,5 +1,3 @@
-
-
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -15,7 +13,6 @@
   var MAX_BARS = 60;
   var MINUS = '−';
 
-   
   var KINDS = {
     COUPON: {
       tag: '이표채', interest: '이자',
@@ -44,7 +41,6 @@
     }
   };
 
-   
 
   function isLocalHost(hostname) {
     return ['localhost', '127.0.0.1', '::1', '[::1]'].indexOf(String(hostname || '').toLowerCase()) !== -1;
@@ -52,13 +48,11 @@
 
   function apiBaseForHost(hostname) {
     var host = String(hostname || '').toLowerCase();
-     
     if (isLocalHost(host)) return 'http://127.0.0.1:8080/bond' + API_PATH;
     if (host === 'chaeda.kr' || host === 'www.chaeda.kr') return 'https://api.chaeda.kr/bond' + API_PATH;
     return '';
   }
 
-   
   function parseAmount(text, maxDecimals) {
     var s = String(text == null ? '' : text).trim();
     var decimals = maxDecimals || 0;
@@ -127,7 +121,6 @@
     return KINDS[kind] ? KINDS[kind].how : '—';
   }
 
-   
   function buildRequest(input) {
     var budget = parseAmount(input.budget, 0);
     if (!Number.isSafeInteger(budget) || budget < 1 || budget > MAX_BUDGET) {
@@ -172,7 +165,6 @@
     return { payload: payload };
   }
 
-   
   function fieldId(serverField) {
     return {
       budgetAmount: 'budget', cleanUnitPrice: 'price', purchaseDate: 'purchaseDate',
@@ -193,7 +185,6 @@
     };
   }
 
-   
   function roundsModel(payments, open, postTax) {
     var n = payments.length;
     var rows = payments.map(function (p, i) { return paymentRow(p, i, postTax); });
@@ -232,7 +223,6 @@
     return { items: items, collapsible: true, badge: '전체 ' + n + '회', button: '접기' };
   }
 
-   
   function barYears(payments) {
     var groups = [];
     payments.forEach(function (p) {
@@ -275,7 +265,6 @@
     });
   }
 
-   
   function trackModel(kind, issueDate, purchaseDate, maturityDate, holdingDays) {
     if (!issueDate || !maturityDate) return null;
     var start = Date.parse(issueDate);
@@ -303,7 +292,6 @@
     } else {
       return null;
     }
-     
     axis.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
     return model;
   }
@@ -325,7 +313,6 @@
     return list;
   }
 
-   
 
   function mount(win) {
     var doc = win.document;
@@ -369,7 +356,6 @@
         }, function (error) { clearTimeout(timer); throw error; });
     }
 
-     
 
     function inputs() {
       return {
@@ -409,10 +395,8 @@
       return base + ' · 참고 종가가 없어 직접 입력해요.';
     }
 
-     
 
     function setMode(mode) {
-       
       if (state.mode === 'direct' && mode === 'bond') state.directPrice = $('price').value;
       var restoreDirect = state.mode === 'bond' && mode === 'direct' && state.directPrice;
       state.mode = mode;
@@ -457,7 +441,6 @@
       $('priceHint').textContent = priceHint();
     }
 
-     
 
     function clearResult(statusText) {
       state.result = null;
@@ -622,7 +605,6 @@
       return el('div', {}, nodes);
     }
 
-     
 
     function scheduleCalc(delay) {
       clearTimeout(calcTimer);
@@ -677,7 +659,6 @@
         });
     }
 
-     
 
     function hideMatches() {
       state.active = -1;
@@ -809,10 +790,9 @@
         if (isinCode) url.searchParams.set('bond', isinCode);
         else url.searchParams.delete('bond');
         if (url.href !== win.location.href) win.history.replaceState({}, '', url);
-      } catch (error) {   }
+      } catch (error) { }
     }
 
-     
 
     Array.prototype.forEach.call(doc.querySelectorAll('[data-mode]'), function (button) {
       button.addEventListener('click', function () { setMode(button.getAttribute('data-mode')); });
@@ -878,7 +858,6 @@
     $('clearQuery').addEventListener('click', function () { query.value = ''; hideMatches(); $('clearQuery').hidden = true; query.focus(); });
     doc.addEventListener('click', function (event) { if (!event.target.closest('.bc-search')) hideMatches(); });
 
-     
 
     $('purchaseDate').value = todayIso();
     var startBond = null;

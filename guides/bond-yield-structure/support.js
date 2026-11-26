@@ -1,11 +1,9 @@
- 
 "use strict";
 (() => {
   var __defProp = Object.defineProperty;
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-   
   function getReact() {
     const R = window.React;
     if (!R) throw new Error("dc-runtime: window.React is not available yet");
@@ -20,7 +18,6 @@
     ...args
   ));
 
-   
   function parseDcDocument(doc) {
     const dc = doc.querySelector("x-dc");
     if (!dc) return null;
@@ -82,7 +79,6 @@
     return base.replace(/\.dc\.html$/, "").replace(/\.html?$/, "") || "Root";
   }
 
-   
   var BASE_CSS = `
     .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
       border:1px solid color-mix(in srgb,currentColor 50%,transparent);
@@ -198,7 +194,6 @@
     return rootName;
   }
 
-   
   var IDENT_RE = /^[A-Za-z_$][A-Za-z0-9_$]*/;
   var NUMBER_RE = /^-?\d+(\.\d+)?$/;
   function resolve(vals, src) {
@@ -292,7 +287,6 @@
     return cur;
   }
 
-   
   var CAMEL_ATTR = "sc-camel-";
   var INLINE_TEXT_TAGS = new Set(
     "a abbr b bdi bdo br cite code del dfn em i ins kbd mark q s samp small span strike strong sub sup u var wbr".split(
@@ -410,7 +404,6 @@
     return () => raw;
   }
 
-   
   function collectProps(node, kind, host) {
     const propGetters = [];
     const pseudoClasses = [];
@@ -441,7 +434,7 @@
     }
     return { propGetters, pseudoClasses, hintSize };
   }
-  var HOST_STYLE_PROPS =   new Set([
+  var HOST_STYLE_PROPS = new Set([
     "position",
     "left",
     "right",
@@ -465,7 +458,6 @@
   }
   function compileTemplate(html, host) {
     const tpl = document.createElement("template");
-     
     tpl.innerHTML = encodeCase(html);
     let tplN = 0;
     (function stamp(node) {
@@ -492,8 +484,8 @@
   function walkDeckChildren(el, host) {
     const pairs = [...el.childNodes].map((c) => ({ c, b: walk(c, host) })).filter((p) => p.b !== null);
     const kids = pairs.map((p) => p.b);
-    const seen =   new Set();
-    const wsSeen =   new Map();
+    const seen = new Set();
+    const wsSeen = new Map();
     const keys = [];
     const nextSlideId = new Array(pairs.length);
     {
@@ -558,7 +550,7 @@
     if (tag === "dc-import") return walkComponent(el, host);
     return walkElement(el, host);
   }
-  var warnedHoles =   new Set();
+  var warnedHoles = new Set();
   function warnUnresolved(ctx, what) {
     const key = (ctx?.__name || "?") + "\0" + what;
     if (warnedHoles.has(key)) return;
@@ -812,12 +804,10 @@
     };
   }
 
-   
   var StreamableLogic = class {
     constructor(props) {
       __publicField(this, "props");
       __publicField(this, "state", {});
-       
       __publicField(this, "__host");
       this.props = props || {};
     }
@@ -833,13 +823,11 @@
     }
     componentWillUnmount() {
     }
-     
     renderVals() {
       return {};
     }
   };
   function evalDcLogic(src) {
-     
     const fn = new Function(
       "DCLogic",
       "StreamableLogic",
@@ -849,7 +837,6 @@
     return fn(StreamableLogic, StreamableLogic, getReact());
   }
 
-   
   function shallowEqual(a, b) {
     if (!b) return false;
     const ak = Object.keys(a).filter((k) => k !== "children");
@@ -893,23 +880,11 @@
         __publicField(this, "__name");
         __publicField(this, "__sub");
         __publicField(this, "__needsDidMount", false);
-        
-
-
         __publicField(this, "__streamingNow", false);
         __publicField(this, "__htmlStreamingNow", false);
-        
-
-
-
-
         __publicField(this, "__failedLogic", null);
         __publicField(this, "__failedUserProps", null);
         __publicField(this, "__failedVer", -1);
-        
-
-
-
         __publicField(this, "__ctorError", null);
         __publicField(this, "logic");
         this.__name = props.__name;
@@ -921,9 +896,6 @@
         this.__makeLogic(registry.get(this.__name).Logic, null);
         ensureFetched(this.__name);
       }
-      
-
-
       static getDerivedStateFromError(e) {
         return { __err: e instanceof Error && e.message ? e.message : String(e) };
       }
@@ -934,8 +906,6 @@
           info?.componentStack || ""
         );
       }
-      
-
       __makeLogic(Logic, prevState) {
         const L = Logic || StreamableLogic;
         try {
@@ -957,8 +927,6 @@
         if (prevState)
           this.logic.state = { ...this.logic.state || {}, ...prevState };
       }
-      
-
       __userProps() {
         const { __name, __hintSize, __tplId, __hostStyle, ...rest } = this.props;
         return rest;
@@ -969,9 +937,6 @@
         this.logic.state = { ...prev, ...patch };
         this.setState((s) => ({ __v: s.__v + 1 }), cb);
       }
-      
-
-
       __reconcileLogic() {
         const r = registry.get(this.__name);
         const Next = r.Logic;
@@ -1105,7 +1070,7 @@
       }
     }
     __publicField(StreamableComponent, "contextType", AncestorContext);
-    const named =   new Map();
+    const named = new Map();
     function getDC(name) {
       const hit = named.get(name);
       if (hit) return hit;
@@ -1131,14 +1096,12 @@
     };
   }
 
-   
   function bundledBlob(url) {
     const blobs = window.__resourceBlobs;
     const b = blobs ? blobs[url.split("#")[0]] : void 0;
     return b instanceof Blob ? b : null;
   }
 
-   
   var REACT_URL = "https://unpkg.com/react@18.3.1/umd/react.production.min.js";
   var REACT_SRI = "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z";
   var REACT_DOM_URL = "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js";
@@ -1151,7 +1114,6 @@
     return typeof v === "string" && v ? { src: v } : { src: url, integrity: sri };
   }
 
-   
   var isCustomElementName = (n) => !n.includes(".") && n.includes("-");
   function isRenderableType(g) {
     if (typeof g === "function") return !isElementClass(g);
@@ -1168,10 +1130,10 @@
   var GLOBAL_POLL_INTERVAL_MS = 50;
   var GLOBAL_POLL_TIMEOUT_MS = 3e4;
   function createExternalModules(onResolved) {
-    const cache =   new Map();
+    const cache = new Map();
     let babelLoading = null;
-    const reportedMissing =   new Map();
-    const polling =   new Set();
+    const reportedMissing = new Map();
+    const polling = new Set();
     function ensureBabel() {
       if (window.Babel) return Promise.resolve();
       if (babelLoading) return babelLoading;
@@ -1189,7 +1151,7 @@
       });
       return babelLoading;
     }
-    const pending =   new Map();
+    const pending = new Map();
     function load(kind, url, after) {
       const existing = pending.get(url);
       if (existing) return existing;
@@ -1213,7 +1175,6 @@
         }).code : src;
         const module = { exports: {} };
         const before = new Set(Object.keys(window));
-         
         new Function("React", "module", "exports", "require", code)(
           getReact(),
           module,
@@ -1352,19 +1313,16 @@
     }
   }
 
-   
   var ATOMIC_CSS = (
-     
     ".fx{display:flex}.col{display:flex;flex-direction:column}.grid{display:grid}.ac{align-items:center}.jc{justify-content:center}.jb{justify-content:space-between}.f1{flex:1}.noshrink{flex-shrink:0}.wrap{flex-wrap:wrap}.fw5{font-weight:500}.fw6{font-weight:600}.fw7{font-weight:700}.fw8{font-weight:800}.fs11{font-size:11px}.fs12{font-size:12px}.fs13{font-size:13px}.fs14{font-size:14px}.fs15{font-size:15px}.fs16{font-size:16px}.fs20{font-size:20px}.fs22{font-size:22px}.upper{text-transform:uppercase}.tc{text-align:center}.nowrap{white-space:nowrap}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}.gap24{gap:24px}.m0{margin:0}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.posrel{position:relative}.posabs{position:absolute}.round{border-radius:50%}.ohide{overflow:hidden}.bbox{box-sizing:border-box}.pointer{cursor:pointer}.w100{width:100%}.b0{border:none}"
   );
 
-   
   var DESIGN_DOC_MODE_RE = /<meta\b[^>]*\bname\s*=\s*["']design_doc_mode["'][^>]*\b(?:content|value)\s*=\s*["'](\w+)["']/i;
   var CANVAS_BG_LIGHT = "#f0eee6";
   var CANVAS_BG_DARK = "#2e2c26";
   function createHelmetManager(doc, isStreaming) {
-    const mounted =   new Set();
-    const live =   new Map();
+    const mounted = new Set();
+    const live = new Map();
     let designDocMode = null;
     let canvasStyleEl = null;
     let appTheme = "light";
@@ -1493,7 +1451,6 @@
     return { compile, setDesignDocMode };
   }
 
-   
   function scanUnquotedUrl(css, i) {
     if (css[i] !== "u" && css[i] !== "U" || css.slice(i, i + 4).toLowerCase() !== "url(" || /[a-z0-9_-]/i.test(css[i - 1] ?? "")) {
       return -1;
@@ -1565,7 +1522,7 @@
   }
   function createPseudoSheet(doc) {
     let el = null;
-    const cache =   new Map();
+    const cache = new Map();
     let n = 0;
     return (pseudo, css) => {
       const k = pseudo + "|" + css;
@@ -1587,9 +1544,8 @@
     };
   }
 
-   
   function createRegistry() {
-    const entries =   Object.create(null);
+    const entries = Object.create(null);
     function get(name) {
       return entries[name] || (entries[name] = {
         html: "",
@@ -1598,7 +1554,7 @@
         jsStreaming: false,
         htmlStreaming: false,
         ver: 0,
-        subs:   new Set(),
+        subs: new Set(),
         fetched: false
       });
     }
@@ -1617,7 +1573,6 @@
     };
   }
 
-   
   var COMPONENT_DIR = ".";
   function createRuntime(doc = document) {
     const registry = createRegistry();
@@ -1787,9 +1742,8 @@
     };
   }
 
-   
   function createStreamTracker(staleMs = 6e4, now = Date.now) {
-    const since =   new Map();
+    const since = new Map();
     const liveOne = (n) => {
       const t = since.get(n);
       if (t === void 0) return false;
@@ -1813,7 +1767,6 @@
     };
   }
 
-   
   function hideRawTemplate() {
     const s = document.createElement("style");
     s.textContent = "x-dc{display:none!important}";
@@ -1821,7 +1774,6 @@
   }
   function loadScript(src, integrity) {
     return new Promise((resolve2, reject) => {
-       
       const s = document.createElement("script");
       s.src = src;
       if (integrity) {
@@ -1875,16 +1827,8 @@
       },
       __dcStreaming: (name) => streams.live(name),
       __dcSetProps: (name, overrides) => runtime.setProps(name, overrides),
-      
-
       __dcRootName: () => rootName,
-      
-
-
-
-
       __dcAnnotatedTemplate: (name) => runtime.annotatedTemplate(name),
-       
       __dcTemplateSource: (name) => runtime.templateSource(name),
       __dcBoot: () => {
         rootName = boot(runtime, document) ?? rootName;
@@ -1892,8 +1836,6 @@
       },
       __dcRegistry: runtime.registry.entries,
       getDC: (name) => runtime.getDC(name),
-       
-       
       DCLogic: runtime.StreamableLogic,
       StreamableLogic: runtime.StreamableLogic
     };

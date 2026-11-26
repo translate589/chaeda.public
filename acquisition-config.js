@@ -1,6 +1,4 @@
- 
 window.CHAEDA_WEB_ANALYTICS = Object.freeze({
-   
   enabled: true,
   projectId: 673212,
   apiHost: 'https://us.i.posthog.com',

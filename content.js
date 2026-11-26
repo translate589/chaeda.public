@@ -1,20 +1,10 @@
-
-
-
-
-
-
-
-
 window.CHAEDA_CONTENT = {
 
-   
   site: {
     name: '채다',
     logoText: '채',
     tagline: '채권 정보 · 관리 앱',
     baseUrl: 'https://chaeda.kr',
-     
     nav: [
       { key: 'home', label: '소개', file: 'index.html' },
       { key: 'guides', label: '채권 가이드', children: [
@@ -26,7 +16,6 @@ window.CHAEDA_CONTENT = {
     ]
   },
 
-   
   hero: {
     eyebrow: '채권 정보 · 관리 앱',
     titleLines: ['채권을 알아보고,', '내 채권을 챙겨요'],
@@ -50,7 +39,6 @@ window.CHAEDA_CONTENT = {
     ]
   },
 
-   
   newsSection: {
     kicker: '채권 뉴스',
     titleLines: ['뭘 봐야 할지 모르겠다면,', '모아 둔 뉴스부터 보세요'],
@@ -77,7 +65,6 @@ window.CHAEDA_CONTENT = {
     disclaimer: '채권 뉴스는 각 언론사 기사의 제목과 링크를 모아 보여 주는 정보 제공용 콘텐츠이며, 투자 권유나 추천이 아닙니다.'
   },
 
-   
   tutorialSection: {
     kicker: '튜토리얼',
     titleLines: ['처음이라도 괜찮아요,', '앱 안에서 직접 눌러 보며 익혀요'],
@@ -151,7 +138,6 @@ window.CHAEDA_CONTENT = {
     note: '미래 기능은 현재 제공 중인 기능이 아니며, 데이터 확보와 정확성 검증을 거쳐 단계적으로 검토합니다. 채다는 부도 예측이나 투자 추천을 제공하지 않습니다.'
   },
 
-   
   featuresSection: {
     title: '주요기능'
   },
@@ -165,7 +151,6 @@ window.CHAEDA_CONTENT = {
     { key: 'watch', title: '관심 채권 · 비교', body: '관심 채권을 저장하고 여러 종목을 같은 조건에서 나란히 비교합니다.', screenTitle: '관심 채권' }
   ],
 
-   
   preview: {
     statusTime: '9:41',
     tabs: [
@@ -266,7 +251,6 @@ window.CHAEDA_CONTENT = {
     }
   },
 
-   
   notices: [
     { title: '투자 판단에 대한 안내', strong: true,
       body: '채다는 공개된 채권 정보를 정리해 보여주는 정보·관리 도구이며, 증권 중개·투자 자문·투자 권유 서비스가 아닙니다. 표시되는 수익률과 일정은 참고용 계산값이며 실제 체결·세후 금액과 다를 수 있습니다. 최종 투자 판단과 책임은 이용자 본인에게 있습니다.' },
@@ -274,7 +258,6 @@ window.CHAEDA_CONTENT = {
       body: '금융위원회 채권기본정보 · 채권발행정보 · 채권시세정보, KRX 상장종목정보 등 공공데이터 API를 기반으로 합니다. 원천 데이터의 갱신 주기에 따라 최신 시세와 차이가 있을 수 있습니다.' }
   ],
 
-   
   support: {
     title: '지원 · 문의',
     intro: '앱 사용 중 생긴 문제나 궁금한 점을 이메일로 보내주세요. 7일 이내에 답변드립니다.',
@@ -311,7 +294,6 @@ window.CHAEDA_CONTENT = {
     ]
   },
 
-   
   deleteAccount: {
     title: '계정 · 데이터 삭제 요청',
     meta: '채다(Chaeda) · 운영자 김유현',
@@ -363,7 +345,6 @@ window.CHAEDA_CONTENT = {
     ]
   },
 
-   
   privacy: {
     title: '개인정보처리방침',
     meta: '시행일 2026년 6월 30일 · v1.0',
@@ -373,8 +354,6 @@ window.CHAEDA_CONTENT = {
       '운영자가 별도 개인사업자 또는 법인을 통해 서비스를 제공하게 되는 경우, 개인정보처리방침의 운영 주체와 연락처를 변경하여 고지합니다.'
     ],
     tocLabel: '목차',
-
-    
 
     sections: [
       { title: '1. 개인정보의 처리 목적', blocks: [
@@ -547,7 +526,6 @@ window.CHAEDA_CONTENT = {
     ]
   },
 
-   
   footer: {
     lines: ['채다 · 개인 개발자 김유현', 'chaeda.official@gmail.com'],
     copyright: '© 2026 채다(Chaeda)'
