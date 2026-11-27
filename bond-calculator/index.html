@@ -3,22 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="connect-src https://api.chaeda.kr http://127.0.0.1:8080 http://localhost:8080; form-action 'none'">
   <meta name="description" content="채권을 찾거나 조건을 직접 넣고, 내 매입 단가로 이자 지급 일정과 만기 수령액, 보유기간 수익률·단순 연환산·만기수익률을 계산해 보세요.">
   <meta name="theme-color" content="#009688">
   <title>채권 수익률 계산기 | 채다</title>
+  <link rel="canonical" href="https://chaeda.kr/bond-calculator/">
   <link rel="icon" href="../favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="채다">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="채권 수익률 계산기 | 채다">
+  <meta property="og:description" content="이 가격에 사면 언제 얼마를 받을까요? 종목을 찾거나 조건을 넣고 이자 일정, 만기 수령액, 세 가지 수익률을 계산해 보세요.">
+  <meta property="og:url" content="https://chaeda.kr/bond-calculator/">
+  <meta property="og:image" content="https://chaeda.kr/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0">
   <link rel="stylesheet" href="../styles.css?v=redesign-20261111-1">
   <link rel="stylesheet" href="calculator.css?v=20261126-1">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"채권 수익률 계산기","url":"https://chaeda.kr/bond-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"description":"채권 매입 단가로 이자 지급 일정, 만기 수령액, 보유기간 수익률·단순 연환산·만기수익률을 계산하는 모의계산기","publisher":{"@type":"Organization","name":"채다","url":"https://chaeda.kr/"}}
+  </script>
 </head>
-<body data-page="bond-calculator">
+<body data-page="bond-calculator" data-base="../">
   <header class="hdr" id="hdr">
     <a class="skip" href="#main">본문 바로가기</a>
-    <div class="wrap"><a class="brand" href="../"><span class="mark" aria-hidden="true">채</span><span class="brandname">채다</span></a><nav class="nav" aria-label="주요 메뉴"><a href="../">소개</a><a href="../guides/bond-yield-structure/">채권 수익 구조</a><a href="./" aria-current="page">채권 계산기</a><a href="../support.html">지원 · 문의</a></nav></div>
+    <div class="wrap"><a class="brand" href="../"><span class="mark" aria-hidden="true">채</span><span class="brandname">채다</span></a><nav class="nav" aria-label="주요 메뉴"><a href="../">소개</a><a href="../guides/coupon-vs-yield/">채권 가이드</a><a href="./" aria-current="page">채권 계산기</a><a href="../support.html">지원 · 문의</a></nav></div>
   </header>
 
   <main id="main" class="bc">
@@ -164,6 +176,8 @@
   </main>
 
   <footer class="ftr" id="ftr"><div class="wrap"><div class="lines">채다 · 채권 정보·관리 도구<br><a href="../support.html">지원 · 문의</a> · <a href="../privacy.html">개인정보처리방침</a></div></div></footer>
+  <script src="../content.js?v=20261127-1"></script>
+  <script src="../app.js?v=20261127-1"></script>
   <script src="calculator.js?v=20261126-1"></script>
 </body>
 </html>
