@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://chaeda.kr/sitemap.xml
+#DaumWebMasterTool:f22fee0442358c864cdc70e3397634f00e126e7a5606b32da4db9fd73f74212b:iwMqM3vBlimAAHTqYfhJpg==
