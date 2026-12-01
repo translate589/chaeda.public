@@ -46,10 +46,11 @@
     return ['localhost', '127.0.0.1', '::1', '[::1]'].indexOf(String(hostname || '').toLowerCase()) !== -1;
   }
 
+   
   function apiBaseForHost(hostname) {
     var host = String(hostname || '').toLowerCase();
-    if (isLocalHost(host)) return 'http://127.0.0.1:8080/bond' + API_PATH;
-    if (host === 'chaeda.kr' || host === 'www.chaeda.kr') return 'https://api.chaeda.kr/bond' + API_PATH;
+    if (isLocalHost(host)) return 'http://127.0.0.1:8080/app' + API_PATH;
+    if (host === 'chaeda.kr' || host === 'www.chaeda.kr') return 'https://api.chaeda.kr/app' + API_PATH;
     return '';
   }
 
@@ -296,6 +297,21 @@
     return model;
   }
 
+   
+   
+  function referenceFill(referencePrice) {
+    if (!referencePrice) return null;
+    var closePrice = Number(referencePrice.price);
+    var hasClean = referencePrice.cleanPrice != null && referencePrice.cleanPrice !== '';
+    var cleanPrice = hasClean ? Number(referencePrice.cleanPrice) : null;
+    return {
+      value: hasClean ? cleanPrice : closePrice,
+      closePrice: closePrice,
+      accrued: hasClean ? Math.round((closePrice - cleanPrice) * 10) / 10 : null,
+      baseDate: referencePrice.baseDate || null
+    };
+  }
+
   function detailsModel(result, postTax) {
     var p = result.purchase;
     var list = [['매입 가능 액면', won(p.faceAmount) + ' (1만원 × ' + formatNumber(p.quantity) + ')'], ['단가 금액', won(p.cleanPurchaseAmount)]];
@@ -391,7 +407,12 @@
       if (!state.bond) return '종목을 고르면 참고 종가를 채워요.';
       var b = state.bond;
       var base = b.bond.accruedInterestApplies ? '액면 1만원당 · 경과이자 제외' : '액면 1만원당 매매 가격 · 경과이자 따로 없음';
-      if (b.referencePrice) return base + ' · 참고 종가 ' + won(Number(b.referencePrice.price)) + (b.referencePrice.baseDate ? ' (' + dateText(b.referencePrice.baseDate) + ')' : '');
+      var fill = referenceFill(b.referencePrice);
+      if (fill && fill.accrued != null) {
+        return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? '(' + dateText(fill.baseDate) + ')' : '') +
+          '은 경과이자 포함 가격이라 경과이자 ' + formatNumber(fill.accrued) + '원을 빼서 채웠어요';
+      }
+      if (fill) return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? ' (' + dateText(fill.baseDate) + ')' : '');
       return base + ' · 참고 종가가 없어 직접 입력해요.';
     }
 
@@ -750,7 +771,8 @@
         if (writeUrl) updateUrl(res.body.bond.isinCode);
         renderPicked();
         $('purchaseDate').value = todayIso();
-        $('price').value = res.body.referencePrice ? formatNumber(Number(res.body.referencePrice.price)) : '';
+        var fill = referenceFill(res.body.referencePrice);
+        $('price').value = fill ? formatNumber(fill.value) : '';
         $('priceHint').textContent = priceHint();
         if (res.body.status !== 'SUPPORTED') {
           clearResult(res.body.message);
@@ -895,6 +917,7 @@
     compositionModel: compositionModel,
     trackModel: trackModel,
     detailsModel: detailsModel,
+    referenceFill: referenceFill,
     mount: mount
   };
 });
