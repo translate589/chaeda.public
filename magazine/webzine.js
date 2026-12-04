@@ -1,15 +1,20 @@
 
 
 
+
+
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  var node = typeof module === 'object' && module.exports;
+  var api = factory(node ? require('../content-api.js') : root.ChaedaContent);
+  if (node) module.exports = api;
   else {
     root.ChaedaMagazine = api;
     if (root.document) api.mount(root.document, root);
   }
-})(typeof window !== 'undefined' ? window : this, function () {
+})(typeof window !== 'undefined' ? window : this, function (C) {
   'use strict';
+
+  var TILE_TONES = ['deep', 'soft', 'mono'];
 
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '');
@@ -156,6 +161,14 @@
     panel.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false, true); }
     });
+    return {
+       
+      setItems: function (next) {
+        if (!next || !next.length) return;
+        items = next;
+        if (!panel.hidden) render();
+      }
+    };
   }
 
   function mountCarousel(doc, win) {
@@ -235,10 +248,211 @@
     sync();
   }
 
-  function mount(doc, win) {
-    mountSearch(doc, win);
-    mountCarousel(doc, win);
+   
+
+  function esc(value) {
+    return C.escapeHtml(value);
   }
 
-  return { normalize: normalize, terms: terms, search: search, segments: segments, wrap: wrap, statusText: statusText, mount: mount };
+  function heroHtml(items) {
+    var count = items.length;
+    var slides = items.map(function (x, i) {
+      var a = x.article;
+      var no = i + 1;
+      var picture = a.image && !x.highlight;
+      var lead = picture
+        ? '<img src="' + esc(a.image.src) + '" width="' + a.image.width + '" height="' + a.image.height + '" alt="">\n<span class="hero-shade" aria-hidden="true"></span>'
+        : '<span class="slide-word" aria-hidden="true">' + esc(x.highlight || a.seriesName) + '</span>';
+      return '<article class="slide' + (picture ? '' : ' slide-type') + '" id="slide-' + no + '" role="tabpanel" aria-roledescription="슬라이드" aria-label="' + no + ' / ' + count + '" data-slide' + (i ? ' hidden' : '') + '>\n' +
+        lead + '\n<div class="hero-copy">\n' +
+        '<p class="byline"><span class="byline-mark" aria-hidden="true">채</span>채다 매거진 · ' + esc(a.seriesName) + '</p>\n' +
+        '<h2><a href="' + esc(a.path) + '">' + esc(a.title) + '</a></h2>\n' +
+        '<a class="btn-dark" href="' + esc(a.path) + '" aria-label="' + esc(a.title) + ' 읽기">글 읽기 <span aria-hidden="true">→</span></a>\n' +
+        '</div>\n</article>';
+    }).join('\n');
+    var tabs = items.map(function (x, i) {
+      var no = i + 1;
+      return '<button class="hero-tab" type="button" role="tab" id="slide-tab-' + no + '" aria-controls="slide-' + no + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-slide-tab>' +
+        '<span class="hero-tab-bar" aria-hidden="true"><i></i></span><span class="hero-tab-text clamp1">' + esc(x.article.title) + '</span></button>';
+    }).join('');
+    return '<section class="hero wrap" aria-roledescription="캐러셀" aria-label="주요 글" data-carousel>\n<div class="hero-box on-dark">\n' +
+      '<div class="hero-stage" data-carousel-stage aria-live="polite">\n' + slides + '\n</div>\n' +
+      '<div class="hero-tabs" data-carousel-tabs hidden>\n<div class="hero-tablist" role="tablist" aria-label="주요 글 고르기">' + tabs + '</div>\n' +
+      '<button class="hero-toggle" type="button" aria-label="자동 넘김 멈추기" data-carousel-toggle><svg class="icon"><use href="#i-pause"/></svg></button>\n' +
+      '</div>\n</div>\n</section>';
+  }
+
+  function tilesHtml(items) {
+    return '<div class="tiles3">\n' + items.map(function (x, i) {
+      var a = x.article;
+      return '<article><a class="tile tone-' + TILE_TONES[i % TILE_TONES.length] + '" href="' + esc(a.path) + '">\n' +
+        '<span class="tile-k">' + esc(a.seriesName) + ' · ' + a.episode + '화</span>\n' +
+        (x.highlight ? '<span class="tile-num">' + esc(x.highlight) + '</span>\n' : '') +
+        '<span class="tile-rule" aria-hidden="true"></span>\n' +
+        '<h3>' + esc(a.title) + '</h3>\n' +
+        (a.summary ? '<p class="clamp2">' + esc(a.summary) + '</p>\n' : '') +
+        '</a></article>';
+    }).join('\n') + '\n</div>';
+  }
+
+  function picksHtml(items) {
+    return '<div class="smalls">\n' + items.map(function (x) {
+      var a = x.article;
+      return '<article class="small">\n<p class="label">' + esc(a.seriesName) + '</p>\n' +
+        '<h3 class="clamp3"><a class="t" href="' + esc(a.path) + '">' + esc(a.title) + '</a></h3>\n</article>';
+    }).join('\n') + '\n</div>';
+  }
+
+  function recentHtml(recent) {
+    var lead = '';
+    if (recent.lead) {
+      var a = recent.lead.article;
+      lead = '<a class="side-dark on-dark" href="' + esc(a.path) + '">\n<span class="label">' + esc(a.seriesName) + '</span>\n' +
+         
+        '<span>' + (recent.lead.highlight ? '<span class="side-num">' + esc(recent.lead.highlight) + '</span><b>' : '<b class="side-title">') + esc(a.title) + '</b></span>\n</a>\n';
+    }
+    var boxes = recent.items.map(function (x) {
+      var b = x.article;
+      return '<article class="box">\n<h3 class="clamp2"><a class="t" href="' + esc(b.path) + '">' + esc(b.title) + '</a></h3>\n' +
+        '<p class="label">' + esc(b.seriesName) + '</p>\n</article>';
+    }).join('');
+    return '<div class="recent-in">\n' + lead + '<div class="boxes">' + boxes + '</div>\n</div>';
+  }
+
+  function bandHtml(series) {
+    return '<div class="cats">' + series.filter(function (s) { return s.count > 0; }).map(function (s) {
+      return '<a class="cat" href="all.html#series-' + esc(s.key) + '">\n' +
+        '<span class="badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + C.seriesIcon(s.key) + '</svg></span>\n' +
+        '<span class="cat-name">' + esc(s.name) + '</span>\n' +
+        '<span class="cat-meta">' + s.count + '편' + (s.sourceCount === null ? '' : ' · 원문 자료 ' + s.sourceCount + '건') + '</span>\n' +
+        '<span class="cat-go">연재 보기<span aria-hidden="true">→</span></span>\n</a>';
+    }).join('') + '</div>';
+  }
+
+   
+  function featureHtml(feature) {
+    var a = feature.article;
+    return '<section class="feat wrap" aria-label="기획 글">\n<div class="feat-in">\n<div class="feat-copy on-dark">\n' +
+      '<p class="byline"><span class="byline-mark" aria-hidden="true">채</span>채다 매거진 · ' + esc(a.seriesName) + '</p>\n' +
+      '<h2><a href="' + esc(a.path) + '">' + esc(a.title) + '</a></h2>\n' +
+      (a.summary ? '<p>' + esc(a.summary) + '</p>\n' : '') +
+      '<a class="btn-white" href="' + esc(a.path) + '" aria-label="' + esc(a.title) + ' 읽기">글 읽기 <span aria-hidden="true">→</span></a>\n' +
+      '</div>\n<figure class="feat-fig feat-img">\n' +
+      '<img src="' + esc(a.image.src) + '" width="' + a.image.width + '" height="' + a.image.height + '" alt="' + esc(a.image.alt) + '" loading="lazy" decoding="async">\n' +
+      '</figure>\n</div>\n</section>';
+  }
+
+  function nextReadHtml(found) {
+    var a = found.article;
+    return '<a class="next-read-card" href="' + esc(a.path) + '">' +
+      '<span class="next-read-k">' + (found.kind === 'next' ? '다음 글' : '다음 연재') + ' · ' + esc(a.seriesName) + ' ' + a.episode + '화</span>' +
+      '<b class="next-read-title">' + esc(a.title) + '</b>' +
+      (a.summary ? '<span class="next-read-sub">' + esc(a.summary) + '</span>' : '') + '</a>';
+  }
+
+  function fromHtml(doc, html) {
+    var holder = doc.createElement('div');
+    holder.innerHTML = html;
+    return holder.firstElementChild;
+  }
+
+  function replaceSlot(doc, el, html, show) {
+    if (!el) return null;
+    if (!show) { el.hidden = true; return el; }
+    var next = fromHtml(doc, html);
+    el.replaceWith(next);
+    return next;
+  }
+
+   
+   
+  function mountHomeLayout(doc, win, search) {
+    var main = doc.querySelector('[data-magazine-home]');
+    if (!main) return;
+    var options = C.optionsFromLocation(win.location);
+    var apiOnly = options.mode === 'api';
+    var groups = [doc.querySelector('[data-carousel]'), main.querySelector('.main-grid'), main.querySelector('.band')];
+    var feat = main.querySelector('.feat');
+    var status = null;
+
+    function setStatus(state) {
+      if (!status) {
+        status = doc.createElement('div');
+        status.className = 'content-status wrap';
+        status.setAttribute('role', 'status');
+        main.insertBefore(status, main.firstElementChild.nextSibling);
+        status.addEventListener('click', function (event) {
+          if (!event.target.closest('[data-content-retry]')) return;
+          setStatus('loading');
+          C.load('magazine', win, true).then(apply);
+        });
+      }
+      status.innerHTML = C.statusHtml(state, 'all.html');
+    }
+
+    function apply(result) {
+      if (result.status === 'ok') search.setItems(C.searchItems(result.content));
+      if (result.status !== 'ok') {
+        if (apiOnly) setStatus(result.status === 'empty' ? 'empty' : 'error');
+        return;
+      }
+      var layout = result.content.layout;
+      var hero = replaceSlot(doc, groups[0], heroHtml(layout.hero), layout.hero.length);
+      replaceSlot(doc, main.querySelector('.tiles3'), tilesHtml(layout.tiles), layout.tiles.length);
+      replaceSlot(doc, main.querySelector('.smalls'), picksHtml(layout.picks), layout.picks.length);
+      var recent = main.querySelector('.recent');
+      var hasRecent = !!(layout.recent.lead || layout.recent.items.length);
+      replaceSlot(doc, main.querySelector('.recent-in'), recentHtml(layout.recent), hasRecent);
+      if (recent) recent.hidden = !hasRecent;
+      replaceSlot(doc, main.querySelector('.cats'), bandHtml(result.content.series), result.content.series.length);
+      feat = replaceSlot(doc, feat, layout.feature ? featureHtml(layout.feature) : '', !!layout.feature);
+      groups = [hero, main.querySelector('.main-grid'), main.querySelector('.band')];
+      groups.forEach(function (el) { if (el && el !== hero) el.hidden = false; });
+      if (groups[2]) groups[2].hidden = !result.content.series.some(function (x) { return x.count > 0; });
+      if (hero && layout.hero.length) { hero.hidden = false; mountCarousel(doc, win); }
+      if (status) { status.remove(); status = null; }
+    }
+
+    if (apiOnly) {
+      groups.concat(feat).forEach(function (el) { if (el) el.hidden = true; });
+      setStatus('loading');
+    }
+    C.load('magazine', win).then(apply);
+  }
+
+   
+  function mountSearchSource(doc, win, search) {
+    if (doc.querySelector('[data-magazine-home]')) return;
+    C.load('magazine', win).then(function (result) {
+      if (result.status === 'ok') search.setItems(C.searchItems(result.content));
+    });
+  }
+
+   
+  function mountNextRead(doc, win) {
+    var box = doc.querySelector('[data-next-read]');
+    if (!box) return;
+    var slug = box.getAttribute('data-next-read');
+    C.load('magazine', win).then(function (result) {
+      if (result.status !== 'ok') return;
+      var found = C.nextArticle(result.content, slug);
+      if (found) box.insertBefore(fromHtml(doc, nextReadHtml(found)), box.firstChild);
+    });
+  }
+
+  function mount(doc, win) {
+    var search = mountSearch(doc, win);
+    mountCarousel(doc, win);
+    if (!C) return;
+    var noSearch = { setItems: function () {} };
+    mountHomeLayout(doc, win, search || noSearch);
+    if (search) mountSearchSource(doc, win, search);
+    mountNextRead(doc, win);
+  }
+
+  return {
+    normalize: normalize, terms: terms, search: search, segments: segments, wrap: wrap, statusText: statusText,
+    heroHtml: heroHtml, tilesHtml: tilesHtml, picksHtml: picksHtml, recentHtml: recentHtml, bandHtml: bandHtml, featureHtml: featureHtml, nextReadHtml: nextReadHtml,
+    mount: mount
+  };
 });

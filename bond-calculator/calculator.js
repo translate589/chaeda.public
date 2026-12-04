@@ -9,13 +9,14 @@
   var API_PATH = '/v1/web/bond-calculator';
   var REQUEST_TIMEOUT_MS = 10000;
   var MAX_BUDGET = 100000000000;
+  var MAX_PRICE = 1000000;
   var MANY_PAYMENTS = 6;
   var MAX_BARS = 60;
   var MINUS = '−';
    
   var CYCLE_MONTHS = ['1', '3', '6', '12'];
    
-  var START_KEYS = ['kind', 'rate', 'cycle', 'issuePrice', 'issueDate', 'maturityDate', 'budget'];
+  var START_KEYS = ['kind', 'rate', 'cycle', 'issuePrice', 'issueDate', 'maturityDate', 'budget', 'purchaseDate', 'price'];
 
   var KINDS = {
     COUPON: {
@@ -132,7 +133,7 @@
       return { field: 'budget', error: '투자 금액을 1원부터 1,000억원 사이의 정수로 입력해 주세요.' };
     }
     var price = parseAmount(input.price, 4);
-    if (!isFinite(price) || price <= 0 || price > 1000000) {
+    if (!isFinite(price) || price <= 0 || price > MAX_PRICE) {
       return { field: 'price', error: '액면 1만원당 매입 단가를 0원 초과, 100만원 이하로 입력해 주세요. 소수는 넷째 자리까지 넣을 수 있어요.' };
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.purchaseDate || '')) {
@@ -178,6 +179,7 @@
 
    
    
+   
   function startParams(href) {
     var params;
     try { params = new URL(href).searchParams; } catch (error) { return { bond: null, direct: null, budget: null }; }
@@ -189,6 +191,9 @@
       direct: null,
       budget: Number.isSafeInteger(budget) && budget >= 1 && budget <= MAX_BUDGET ? budget : null
     };
+    if (isIsoDate(get('purchaseDate'))) start.purchaseDate = get('purchaseDate');
+    var price = parseAmount(get('price'), 4);
+    if (isFinite(price) && price > 0 && price <= MAX_PRICE) start.price = price;
     var kind = get('kind');
     if (start.bond || !Object.prototype.hasOwnProperty.call(KINDS, kind)) return start;
     var direct = { kind: kind };
@@ -379,7 +384,7 @@
     var apiBase = apiBaseForHost(win.location.hostname);
     var state = {
       mode: 'direct', kind: 'COUPON', tax: 'pre', roundsOpen: false,
-      bond: null, result: null, lastPayload: null,
+      bond: null, result: null, lastPayload: null, startPrice: false,
       searchItems: [], active: -1
     };
     var calcTimer = null;
@@ -451,6 +456,9 @@
       var b = state.bond;
       var base = b.bond.accruedInterestApplies ? '액면 1만원당 · 경과이자 제외' : '액면 1만원당 매매 가격 · 경과이자 따로 없음';
       var fill = referenceFill(b.referencePrice);
+      if (state.startPrice) {
+        return base + ' · 홈에서 넣은 단가예요' + (fill ? ' · 최근 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? ' (' + dateText(fill.baseDate) + ')' : '') : '');
+      }
       if (fill && fill.accrued != null) {
         return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? '(' + dateText(fill.baseDate) + ')' : '') +
           '은 경과이자 포함 가격이라 경과이자 ' + formatNumber(fill.accrued) + '원을 빼서 채웠어요';
@@ -461,6 +469,7 @@
 
 
     function setMode(mode) {
+      state.startPrice = false;
       if (state.mode === 'direct' && mode === 'bond') state.directPrice = $('price').value;
       var restoreDirect = state.mode === 'bond' && mode === 'direct' && state.directPrice;
       state.mode = mode;
@@ -791,7 +800,8 @@
       if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
     }
 
-    function pickBond(isinCode, writeUrl) {
+     
+    function pickBond(isinCode, writeUrl, start) {
       hideMatches();
       $('query').value = '';
       $('clearQuery').hidden = true;
@@ -813,9 +823,10 @@
         state.roundsOpen = false;
         if (writeUrl) updateUrl(res.body.bond.isinCode);
         renderPicked();
-        $('purchaseDate').value = todayIso();
+        $('purchaseDate').value = (start && start.purchaseDate) || todayIso();
         var fill = referenceFill(res.body.referencePrice);
-        $('price').value = fill ? formatNumber(fill.value) : '';
+        state.startPrice = !!(start && start.price);
+        $('price').value = state.startPrice ? formatNumber(start.price) : (fill ? formatNumber(fill.value) : '');
         $('priceHint').textContent = priceHint();
         if (res.body.status !== 'SUPPORTED') {
           clearResult(res.body.message);
@@ -823,7 +834,7 @@
           return;
         }
         hideError();
-        if (!res.body.referencePrice) {
+        if (!res.body.referencePrice && !state.startPrice) {
           clearResult('매입 단가를 넣으면 바로 계산해요.');
           $('price').focus();
           return;
@@ -903,7 +914,14 @@
       });
     });
     ['budget', 'price', 'rate', 'issuePrice'].forEach(function (id) {
-      $(id).addEventListener('input', function () { if (id === 'budget') syncBudgetChips(); scheduleCalc(); });
+      $(id).addEventListener('input', function () {
+        if (id === 'budget') syncBudgetChips();
+        if (id === 'price' && state.startPrice) {
+          state.startPrice = false;
+          $('priceHint').textContent = priceHint();
+        }
+        scheduleCalc();
+      });
       $(id).addEventListener('blur', function () {
         var value = parseAmount($(id).value, id === 'budget' || id === 'issuePrice' ? 0 : 4);
         if (isFinite(value) && $(id).value.trim()) $(id).value = formatNumber(value);
@@ -942,16 +960,18 @@
     $('purchaseDate').value = todayIso();
     var start = startParams(win.location.href);
     if (start.budget) $('budget').value = formatNumber(start.budget);
+    if (start.purchaseDate) $('purchaseDate').value = start.purchaseDate;
     syncBudgetChips();
     dropStartParams();
     clearResult();
     if (start.bond) {
       state.mode = 'bond';
       setMode('bond');
-      pickBond(start.bond, false);
+      pickBond(start.bond, false, start);
     } else {
       applyKind(start.direct ? start.direct.kind : 'COUPON', true);
       if (start.direct) fillDirect(start.direct);
+      if (start.price) $('price').value = formatNumber(start.price);
       scheduleCalc(0);
     }
   }

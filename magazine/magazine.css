@@ -70,6 +70,14 @@ figure .caption { margin-top: .9rem; }
 .sources h2 { font-size: 1rem; }
 .sources ul { padding-left: 1.2rem; }
 .sources li { margin: .24rem 0; }
+
+.next-read { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-family: var(--sans); }
+.next-read-card { display: block; margin-bottom: .9rem; padding: clamp(16px, 4vw, 22px); border-radius: 3px; background: var(--wash); color: var(--ink); text-decoration: none; }
+.next-read-card:hover .next-read-title, .next-read-card:focus-visible .next-read-title { text-decoration: underline; }
+.next-read-k { display: block; font-size: .86rem; font-weight: 700; color: var(--brand); }
+.next-read-title { display: block; margin-top: .35rem; font-size: 1.12rem; line-height: 1.45; }
+.next-read-sub { display: block; margin-top: .3rem; font-size: .93rem; line-height: 1.6; color: var(--muted); }
+.next-read-series { display: inline-flex; align-items: center; min-height: 44px; font-size: .93rem; font-weight: 700; }
 .shelf { max-width: 63rem; }
 .shelf-header { max-width: 47rem; }
 .shelf-header.magazine-heading { max-width: none; padding-top: 1rem; }
@@ -221,4 +229,5 @@ figure .caption { margin-top: .9rem; }
   .article > section > p:not([class]) {font-size: 11.5pt; line-height: 1.65;}
   h2, h3, figcaption {break-after: avoid;}
   figure, .figure, .issue {break-inside: avoid;}
+  .next-read {display: none;}
 }

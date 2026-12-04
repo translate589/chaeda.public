@@ -85,15 +85,6 @@ button{font:inherit;letter-spacing:inherit}
 .btn-go{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--mint600);color:var(--white);font-size:16px;font-weight:700;cursor:pointer;transition:background-color .15s}
 .btn-go:hover{background:var(--mint700)}
 .hero .btn-go:focus-visible{outline-color:var(--mint700)}
-.amounts{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
-.amounts>label{font-size:13px;font-weight:700;color:var(--on-color-muted)}
-.budget-box{display:flex;align-items:center;gap:4px;width:160px;height:40px;padding:0 12px;border-radius:12px;background:var(--white);color:var(--g900)}
-.budget-box:focus-within{outline:2px solid var(--white);outline-offset:2px}
-.budget-box input{flex:1;min-width:0;height:32px;border:0;outline:0;background:transparent;font:inherit;font-size:16px;font-weight:700;text-align:right;color:var(--g900)}
-.budget-box span{flex:none;font-size:14px;color:var(--g700)}
-.amounts button{height:40px;padding:0 12px;border:1px solid var(--mint300);border-radius:999px;background:transparent;color:var(--white);font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
-.amounts button:hover{border-color:var(--white)}
-.amounts button[aria-pressed="true"]{border-color:var(--white);background:var(--white);color:var(--mint700)}
 .interests{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;margin-top:24px;padding-top:20px;border-top:1px solid var(--mint400)}
 .interests>span{font-size:13px;font-weight:700;color:var(--on-color-muted)}
 .interests nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -106,7 +97,7 @@ button{font:inherit;letter-spacing:inherit}
 .interest-story .icon:first-child{color:var(--sky800)}
 [hidden]{display:none!important}
 .hero-input{display:flex;flex-direction:column;align-items:center;width:100%;max-width:840px;margin-top:24px}
-.hero-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;width:100%}
+.hero-controls{display:flex;justify-content:center;width:100%}
 .hero-panels{width:100%;margin-top:12px}
 .hero-panels.is-animating{overflow:clip;overflow-clip-margin:24px}
 .search-wrap{position:relative;width:100%}
@@ -144,32 +135,42 @@ button{font:inherit;letter-spacing:inherit}
 .field-box input,.field-box select{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--g900)}
 .field-box select{cursor:pointer}
 .field-box span{flex:none;font-size:14px;color:var(--g700)}
-.btn-block{width:100%;justify-content:center;margin-top:16px}
+
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"terms terms terms" "budget amounts amounts" "date price go" "hint hint hint";column-gap:12px;margin-top:12px}
+.buy-budget{grid-area:budget;margin-bottom:16px}
+.amounts{grid-area:amounts;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;margin-bottom:16px}
+.amounts button{height:36px;padding:0 12px;border:1px solid var(--g300);border-radius:999px;background:var(--white);color:var(--g800);font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.amounts button:hover{border-color:var(--mint400)}
+.amounts button[aria-pressed="true"]{border-color:var(--mint600);background:var(--mint600);color:var(--white)}
+.terms{grid-area:terms;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--g200)}
+.buy-date{grid-area:date}
+.buy-price{grid-area:price}
+.buy-go{grid-area:go;align-self:end;justify-content:center}
+.price-hint{grid-area:hint;margin-top:8px;font-size:13px;color:var(--g700)}
+.price-hint:empty{display:none}
+.field-box input.num{text-align:right}
 .hero-error{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--white)}
 .hero-error .icon{width:18px;height:18px}
 .arr{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--white)}
 
-.cards{display:flex;flex-wrap:wrap;gap:12px}
-
 .band{margin-top:40px;padding:40px 0;background:var(--g100)}
-.mag{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--g200);border-radius:16px;background:var(--white);box-shadow:var(--shadow-card);transition:transform .15s}
-.mag:hover{transform:translateY(-2px)}
-.mag-art{height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.mag-art svg{width:100%;height:100%}
-.mag-body{display:flex;flex-direction:column;flex:1;padding:16px}
-.meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:600}
-.chip{padding:4px 8px;border-radius:999px}
-.mag h3{font-size:18px;line-height:1.4;font-weight:700}
-.mag p{margin:4px 0 12px;font-size:14px;color:var(--g700)}
-.mag .textlink{margin-top:auto}
-.mag-mint .mag-art,.mag-mint .chip{background:var(--mint100);color:var(--mint700)}
-.mag-mint .textlink{color:var(--mint700)}
-.mag-sky .mag-art,.mag-sky .chip{background:var(--sky100);color:var(--sky800)}
-.mag-sky .textlink{color:var(--sky800)}
-.mag-peach .mag-art,.mag-peach .chip{background:var(--peach100);color:var(--peach800)}
-.mag-peach .textlink{color:var(--peach800)}
-.mag-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--white)}
-.mag-art .mag-mark svg{width:24px;height:24px}
+
+.mag-hook{display:flex;min-height:385px;overflow:hidden;border:1px solid var(--g200);border-radius:16px;background:var(--white);box-shadow:var(--shadow-card);transition:transform .15s}
+.mag-hook:hover{transform:translateY(-2px)}
+.mag-hook-copy{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:40px}
+.mag-hook h2{font-size:32px;line-height:1.44;font-weight:800}
+.mag-hook p{max-width:440px;font-size:16px;color:var(--g700)}
+.mag-hook-go{display:inline-flex;align-items:center;gap:8px;height:48px;margin-top:12px;padding:0 24px;border-radius:12px;background:var(--mint600);color:var(--white);font-size:16px;font-weight:700;transition:background-color .15s}
+.mag-hook:hover .mag-hook-go{background:var(--mint700)}
+.mag-hook-go .icon{width:18px;height:18px}
+.mag-hook-art{flex:0 0 520px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:40px;background:var(--mint100)}
+.mag-hook-art span{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--white);color:var(--g900);font-size:15px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow-card)}
+.mag-hook-art span:nth-child(2){margin-left:64px}
+.mag-hook-art span:nth-child(3){margin-left:24px}
+.mag-hook-art span:nth-child(4){margin-left:96px}
+.mag-hook-art span:nth-child(5){margin-left:40px}
+.mag-hook-art .icon{width:18px;height:18px;color:var(--mint700)}
+.content-status-link{display:inline-flex;align-items:center;min-height:44px;color:var(--mint700);font-weight:700}
 
 #first .eyebrow{background:var(--lav100);color:var(--lav600)}
 .carousel{position:relative;overflow:hidden;padding:24px 0 16px;border-radius:24px;background:var(--lav100)}
@@ -256,6 +257,7 @@ button{font:inherit;letter-spacing:inherit}
 
 @media(max-width:959px){
   .interests>span{display:none}
+  .mag-hook-art{flex-basis:400px}
 }
 @media(max-width:760px){
   html{scroll-padding-top:64px}
@@ -278,13 +280,25 @@ button{font:inherit;letter-spacing:inherit}
   .search{height:56px;gap:8px;padding:6px 6px 6px 16px}
   .search>.icon{width:20px;height:20px}
   .btn-go{height:44px;padding:0 16px}
-  .amounts{justify-content:flex-start}
-  .budget-box{flex:1 1 200px;width:auto;height:44px}
-  .amounts button{flex:1 1 60px;height:44px;padding:0 4px}
   .interests{flex-direction:column;margin-top:20px;padding-top:16px}
   .matches{top:64px}
   .picked-sub,.picked-tag{display:none}
   .direct{padding:16px}
+  .calc{grid-template-columns:minmax(0,1fr);grid-template-areas:"terms" "budget" "amounts" "date" "price" "hint" "go"}
+  .buy-budget{margin-bottom:0}
+  .amounts{flex-wrap:nowrap;gap:4px;min-height:0;margin:8px 0 0}
+  .amounts button{flex:1 1 auto;height:44px;padding:0 4px;white-space:nowrap}
+  .buy-date,.buy-price{margin-top:12px}
+  .buy-go{margin-top:12px}
+  .mag-hook{flex-direction:column;min-height:0}
+  .mag-hook-copy{gap:8px;padding:24px}
+  .mag-hook h2{font-size:22px;line-height:1.4}
+  .mag-hook p{font-size:14px}
+  .mag-hook-go{align-self:stretch;justify-content:center;margin-top:8px}
+  .mag-hook-art{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:20px 24px}
+  .mag-hook-art span:nth-child(n){height:40px;margin-left:0;padding:0 12px;font-size:13px}
+  .mag-hook-art span:nth-child(n+4){display:none}
+  .mag-hook-art .icon{width:16px;height:16px}
   .interests nav{align-self:stretch;flex-direction:column}
   .interest>span{flex:1;text-align:left}
   .band{margin-top:32px;padding:32px 0}
@@ -362,14 +376,6 @@ button{font:inherit;letter-spacing:inherit}
 <button type="button" data-mode="bond" aria-pressed="true">종목으로 찾기</button>
 <button type="button" data-mode="direct" aria-pressed="false">조건 직접 입력</button>
 </div>
-<div class="amounts">
-<label for="heroBudget">투자 금액</label>
-<div class="budget-box"><input id="heroBudget" inputmode="numeric" autocomplete="off" value="10,000,000"><span>원</span></div>
-<button type="button" aria-pressed="false">50만원</button>
-<button type="button" aria-pressed="false">100만원</button>
-<button type="button" aria-pressed="false">500만원</button>
-<button type="button" aria-pressed="true">1,000만원</button>
-</div>
 </div>
 <div class="hero-panels" id="heroPanels">
 <div class="search-wrap" id="bondPanel">
@@ -379,7 +385,6 @@ button{font:inherit;letter-spacing:inherit}
 <input id="heroQuery" type="search" placeholder="종목명 또는 ISIN 검색" autocomplete="off" aria-controls="heroMatches" aria-expanded="false">
 <div class="picked" id="heroPicked" hidden><span class="picked-tag"></span><strong></strong><span class="picked-sub"></span></div>
 <button type="button" class="icon-btn" id="heroClear" aria-label="고른 종목 지우기" hidden><svg class="icon"><use href="#i-close"/></svg></button>
-<button class="btn-go" type="submit">계산하기</button>
 </form>
 <div class="matches" id="heroMatches" hidden>
 <p class="matches-head" id="heroMatchHead">검색 결과</p>
@@ -387,7 +392,8 @@ button{font:inherit;letter-spacing:inherit}
 <div class="matches-empty" id="heroNoMatch" hidden><span></span><button type="button" class="btn-line" data-mode="direct">조건 직접 입력으로 계산하기</button></div>
 </div>
 </div>
-<form class="direct" id="directPanel" aria-label="조건 직접 입력" novalidate hidden>
+<form class="direct calc" id="calcForm" aria-label="매입 조건" novalidate>
+<div class="terms" id="directPanel" hidden>
 <div class="kind-row"><span id="kindLabel">이자 방식</span><div class="kinds" role="group" aria-labelledby="kindLabel">
 <button type="button" data-kind="COUPON" aria-pressed="true">이표채</button>
 <button type="button" data-kind="SIMPLE_AT_MATURITY" aria-pressed="false">단리채</button>
@@ -403,7 +409,18 @@ button{font:inherit;letter-spacing:inherit}
 <div class="field"><label for="heroIssueDate">발행일</label><div class="field-box"><input id="heroIssueDate" type="date"></div></div>
 <div class="field"><label for="heroMaturityDate">만기일</label><div class="field-box"><input id="heroMaturityDate" type="date"></div></div>
 </div>
-<button class="btn-go btn-block" type="submit">계산하기</button>
+</div>
+<div class="field buy-budget"><label for="heroBudget">투자 금액</label><div class="field-box"><input id="heroBudget" class="num" inputmode="numeric" autocomplete="off" value="10,000,000"><span>원</span></div></div>
+<div class="amounts" role="group" aria-label="투자 금액 빠르게 고르기">
+<button type="button" aria-pressed="false">50만원</button>
+<button type="button" aria-pressed="false">100만원</button>
+<button type="button" aria-pressed="false">500만원</button>
+<button type="button" aria-pressed="true">1,000만원</button>
+</div>
+<div class="field buy-date"><label for="heroPurchaseDate">매입일</label><div class="field-box"><input id="heroPurchaseDate" type="date"></div></div>
+<div class="field buy-price"><label for="heroPrice">매입 단가 · 액면 1만원당</label><div class="field-box"><input id="heroPrice" class="num" inputmode="decimal" autocomplete="off" aria-describedby="heroPriceHint"><span>원</span></div></div>
+<button class="btn-go buy-go" type="submit">계산하기</button>
+<p class="price-hint" id="heroPriceHint" aria-live="polite"></p>
 </form>
 </div>
 <p class="hero-error" id="heroError" role="alert" hidden><svg class="icon"><use href="#i-alert"/></svg><span></span></p>
@@ -421,28 +438,21 @@ button{font:inherit;letter-spacing:inherit}
 
 <div class="band">
 <section class="wrap" id="magazine" aria-labelledby="mag-title">
-<div class="section-head row">
-<div>
-<div class="eyebrow">CHAEDA MAGAZINE</div>
-<h2 id="mag-title">채다 매거진</h2>
-<p>채권 투자에 필요한 실전 정보부터 처음 알아두면 좋은 이야기까지.</p>
+<a class="mag-hook" href="magazine/" target="_blank" rel="noopener">
+<div class="mag-hook-copy">
+<span class="eyebrow">CHAEDA MAGAZINE</span>
+<h2 id="mag-title">채권의 다양한 정보를 얻어가세요</h2>
+<p>등기 견적서에 적힌 채권부터 아는 회사가 돈을 빌린 이야기까지, 생활에서 만나는 채권을 쉽게 풀었어요.</p>
+<span class="mag-hook-go">채다 매거진 보러가기<svg class="icon"><use href="#i-arrow"/></svg></span>
 </div>
-<a class="textlink" href="magazine/" target="_blank" rel="noopener">매거진 더 보기<span class="sr-only"> (새 탭)</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+<div class="mag-hook-art" aria-hidden="true">
+<span><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>영수증에서 발견한 채권</span>
+<span><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M3 21h18M9.5 21v-4h5v4M8 11h2m4 0h2M8 14.5h2m4 0h2"/></svg>아는 회사의 돈 이야기</span>
+<span><svg class="icon" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-6"/></svg>숫자로 읽는 채권</span>
+<span><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21Z"/><circle cx="12" cy="10.8" r="2.2"/></svg>빌린 돈은 어디로 갔을까</span>
+<span><svg class="icon" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/></svg>종이 한 장의 한국 경제사</span>
 </div>
-<div class="cards">
-<a class="mag mag-mint" href="magazine/heating.html" target="_blank" rel="noopener">
-<div class="mag-art"><span class="mag-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21Z"/><circle cx="12" cy="10.8" r="2.2"/></svg></span></div>
-<div class="mag-body"><div class="meta"><span class="chip">빌린 돈은 어디로 갔을까</span></div><h3>아파트를 데우는 땅속 배관, 누가 돈을 댔을까?</h3><p>녹색채권으로 빌린 돈이 발전소와 배관에 각각 얼마나 쓰였는지 공시에서 찾는 법</p><span class="textlink">읽기<svg class="icon"><use href="#i-arrow"/></svg></span></div>
 <span class="sr-only"> (새 탭)</span></a>
-<a class="mag mag-sky" href="magazine/lotte.html" target="_blank" rel="noopener">
-<div class="mag-art"><span class="mag-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M3 21h18M9.5 21v-4h5v4M8 11h2m4 0h2M8 14.5h2m4 0h2"/></svg></span></div>
-<div class="mag-body"><div class="meta"><span class="chip">아는 회사의 돈 이야기</span></div><h3>9,100억 원이 몰렸다. 롯데칠성음료는 얼마를 빌리기로 했을까?</h3><p>회사채 수요예측표에서 투자자의 신청액과 실제 발행액을 구분하고, 발행금리가 정해진 근거를 찾는 법</p><span class="textlink">읽기<svg class="icon"><use href="#i-arrow"/></svg></span></div>
-<span class="sr-only"> (새 탭)</span></a>
-<a class="mag mag-peach" href="magazine/housing.html" target="_blank" rel="noopener">
-<div class="mag-art"><span class="mag-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span></div>
-<div class="mag-body"><div class="meta"><span class="chip">영수증에서 발견한 채권</span></div><h3>집 등기 견적서에 적힌 채권값, 전부 내는 돈일까?</h3><p>국민주택채권을 바로 되팔 때, 등기 견적서에서 채권 매입액과 실제 부담금을 구분하는 법</p><span class="textlink">읽기<svg class="icon"><use href="#i-arrow"/></svg></span></div>
-<span class="sr-only"> (새 탭)</span></a>
-</div>
 </section>
 </div>
 
@@ -536,7 +546,7 @@ button{font:inherit;letter-spacing:inherit}
 </div>
 </footer>
 
-<script src="home.js?v=home-20261204-1"></script>
+<script src="home.js?v=home-20261205-3"></script>
 <script src="acquisition.js?v=acquisition-20261022-2"></script>
 <script src="acquisition-config.js?v=acquisition-20261022-2"></script>
 <script src="posthog-acquisition.js?v=acquisition-20261022-2"></script>
