@@ -12,6 +12,10 @@
   var MANY_PAYMENTS = 6;
   var MAX_BARS = 60;
   var MINUS = '−';
+   
+  var CYCLE_MONTHS = ['1', '3', '6', '12'];
+   
+  var START_KEYS = ['kind', 'rate', 'cycle', 'issuePrice', 'issueDate', 'maturityDate', 'budget'];
 
   var KINDS = {
     COUPON: {
@@ -164,6 +168,45 @@
     if (terms.maturityDate <= terms.issueDate) return { field: 'maturityDate', error: '만기일은 발행일보다 뒤여야 해요.' };
     payload.terms = terms;
     return { payload: payload };
+  }
+
+  function isIsoDate(text) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text || '')) return false;
+    var date = new Date(text + 'T00:00:00Z');
+    return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
+  }
+
+   
+   
+  function startParams(href) {
+    var params;
+    try { params = new URL(href).searchParams; } catch (error) { return { bond: null, direct: null, budget: null }; }
+    var get = function (key) { return String(params.get(key) || '').trim(); };
+    var bond = get('bond');
+    var budget = parseAmount(get('budget'), 0);
+    var start = {
+      bond: /^[A-Za-z0-9]{12}$/.test(bond) ? bond.toUpperCase() : null,
+      direct: null,
+      budget: Number.isSafeInteger(budget) && budget >= 1 && budget <= MAX_BUDGET ? budget : null
+    };
+    var kind = get('kind');
+    if (start.bond || !Object.prototype.hasOwnProperty.call(KINDS, kind)) return start;
+    var direct = { kind: kind };
+    var rate = parseAmount(get('rate'), 4);
+    if (kind !== 'DISCOUNT' && isFinite(rate) && rate > 0 && rate <= 100) direct.rate = formatNumber(rate);
+    if (kind === 'COUPON' && CYCLE_MONTHS.indexOf(get('cycle')) !== -1) direct.cycle = get('cycle');
+    var issuePrice = parseAmount(get('issuePrice'), 0);
+    if (kind === 'DISCOUNT' && Number.isSafeInteger(issuePrice) && issuePrice >= 1 && issuePrice <= 9999) direct.issuePrice = formatNumber(issuePrice);
+     
+    if (kind === 'DISCOUNT' && params.has('issuePrice') && !get('issuePrice')) direct.issuePrice = '';
+    var issueDate = get('issueDate');
+    var maturityDate = get('maturityDate');
+    if (isIsoDate(issueDate) && isIsoDate(maturityDate) && maturityDate > issueDate) {
+      direct.issueDate = issueDate;
+      direct.maturityDate = maturityDate;
+    }
+    start.direct = direct;
+    return start;
   }
 
   function fieldId(serverField) {
@@ -815,6 +858,21 @@
       } catch (error) { }
     }
 
+     
+    function dropStartParams() {
+      try {
+        var url = new win.URL(win.location.href);
+        START_KEYS.forEach(function (key) { url.searchParams.delete(key); });
+        if (url.href !== win.location.href) win.history.replaceState({}, '', url);
+      } catch (error) { }
+    }
+
+    function fillDirect(direct) {
+      ['rate', 'cycle', 'issuePrice', 'issueDate', 'maturityDate'].forEach(function (id) {
+        if (direct[id] !== undefined) $(id).value = direct[id];
+      });
+    }
+
 
     Array.prototype.forEach.call(doc.querySelectorAll('[data-mode]'), function (button) {
       button.addEventListener('click', function () { setMode(button.getAttribute('data-mode')); });
@@ -882,16 +940,18 @@
 
 
     $('purchaseDate').value = todayIso();
-    var startBond = null;
-    try { startBond = new win.URL(win.location.href).searchParams.get('bond'); } catch (error) { startBond = null; }
+    var start = startParams(win.location.href);
+    if (start.budget) $('budget').value = formatNumber(start.budget);
+    syncBudgetChips();
+    dropStartParams();
     clearResult();
-    if (startBond && /^[A-Za-z0-9]{12}$/.test(startBond)) {
+    if (start.bond) {
       state.mode = 'bond';
       setMode('bond');
-      pickBond(startBond.toUpperCase(), false);
+      pickBond(start.bond, false);
     } else {
-      applyKind('COUPON', true);
-      syncBudgetChips();
+      applyKind(start.direct ? start.direct.kind : 'COUPON', true);
+      if (start.direct) fillDirect(start.direct);
       scheduleCalc(0);
     }
   }
@@ -918,6 +978,8 @@
     trackModel: trackModel,
     detailsModel: detailsModel,
     referenceFill: referenceFill,
+    CYCLE_MONTHS: CYCLE_MONTHS,
+    startParams: startParams,
     mount: mount
   };
 });
