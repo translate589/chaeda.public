@@ -1,0 +1,93 @@
+.doc-figure,
+.settlement-figure {
+  margin: 1.6rem 0 1.85rem;
+}
+.doc-figure > figcaption,
+.settlement-figure > figcaption {
+  margin-bottom: .8rem;
+  font-weight: 750;
+  font-size: 1.02rem;
+  color: #273c34;
+}
+.doc-figure .caption,
+.settlement-figure .caption {
+  margin: .75rem 0 0;
+  line-height: 1.6;
+}
+.doc-sheet {
+  padding: 1.15rem clamp(1rem, 4vw, 2rem) 1.25rem;
+  background: #fffdf6;
+  color: #292b24;
+  border: 1px solid #d5d4c5;
+  border-top: 4px solid #474b3b;
+  box-shadow: 0 3px 0 #eeecdf;
+}
+.doc-band, .doc-item, .doc-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+.doc-band {
+  padding-bottom: .6rem;
+  margin-bottom: .45rem;
+  border-bottom: 1px dashed #acae9d;
+}
+.doc-band b { font-family: var(--serif); font-size: 1.23rem; }
+.doc-band span { font-size: .8rem; color: #565f53; }
+.doc-item { padding: .3rem 0; }
+.doc-item b, .doc-balance strong, .fund-legend strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doc-balance {
+  border-top: 1px solid #656e59;
+  margin-top: .6rem;
+  padding-top: .55rem;
+  font-weight: 720;
+  color: #224d40;
+}
+.doc-balance strong { font: 700 clamp(1.45rem, 3vw, 1.9rem)/1.4 var(--serif); }
+.rights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.4rem 0; }
+.rights-grid > div { border-top: 3px solid #26604e; background: #eef4ed; padding: .8rem 1rem; }
+.rights-grid > div:last-child { border-color: #98612c; background: #f7f1e5; }
+.rights-grid h3 { margin: 0 0 .75rem; font-size: 1.12rem; line-height: 1.5; color: #263a32; }
+.rights-grid p { margin: .55rem 0; font-size: .99rem; line-height: 1.6; }
+.rights-grid p strong { display: block; font-size: .86rem; color: #47584e; }
+.fund-bar-area {
+  padding: clamp(1rem, 3vw, 1.55rem);
+  background: #eef4ed;
+  border: 1px solid #c3d7ca;
+  border-radius: 3px;
+}
+.fund-bar-area p { margin: 0; }
+.fund-total { font-weight: 700; }
+.fund-total strong { margin-left: .35em; font-size: 1.25em; }
+.fund-bar { display: flex; height: 2rem; margin: .65rem 0 1.05rem; border-radius: 2px; overflow: hidden; }
+.fund-bar span, .return-key { background: #477364; }
+.fund-bar i, .cost-key { background: #b86b32; }
+.fund-bar span { width: 93%; }
+.fund-bar i { width: 7%; border-left: 2px solid white; }
+.fund-legend p { display: grid; grid-template-columns: .6rem 1fr auto; align-items: baseline; gap: .55rem; padding: .35rem 0; }
+.fund-legend i { align-self: center; width: .6rem; height: .6rem; border-radius: 50%; }
+.fund-legend p + p { border-top: 1px solid #bfcfc2; margin-top: .24rem; padding-top: .55rem; }
+.fund-legend strong { font-size: 1.15em; }
+@media (max-width: 560px) {
+  .rights-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+  .rights-grid p strong { display: inline; margin-right: .25rem; }
+}
+.rights-figure, .receipt-days { margin: 1.6rem 0 1.85rem; }
+.rights-figure figcaption, .receipt-days figcaption {
+  margin: 0 0 .65rem;
+  font: 700 clamp(1.08rem, 2.3vw, 1.23rem)/1.48 var(--serif);
+}
+.rights-figure .rights-grid { margin: .55rem 0; }
+.receipt-days table {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  color: #243e32; font-variant-numeric: tabular-nums;
+  font-size: clamp(.95rem, 1.6vw, 1.08rem); line-height: 1.5;
+}
+.receipt-days th, .receipt-days td {
+  padding: .58rem .35rem; text-align: right; border-bottom: 1px solid #c7d3c6;
+}
+.receipt-days th:first-child { text-align: left; }
+.receipt-days thead { border-top: 2px solid #416653; color: #45594c; }
+.receipt-days tbody tr:last-child { background-color: #e1ede3; }
+.receipt-days td { white-space: nowrap; }

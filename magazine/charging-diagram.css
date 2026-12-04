@@ -1,0 +1,43 @@
+.alloc-chart {
+  --solar: #b9ae83;
+  --ev: #006354;
+  --reuse: #657882;
+  --plant: #497a76;
+  --site: #063f3d;
+  margin: 1.8rem 0 2.3rem;
+  padding: 0;
+  color: #152e29;
+  font-family: var(--sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.alloc-chart > figcaption { margin: 0; font-size: 1.04rem; font-weight: 740; }
+.alloc-overview, .alloc-focus { padding: .95rem clamp(.8rem, 3vw, 1.45rem); }
+.alloc-overview { margin-top: .55rem; border-top: 3px solid #253d35; background: #f0efe7; }
+.alloc-focus { background: #e5f0e9; border-bottom: 1px solid #8fa99d; }
+.alloc-chart .alloc-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .15rem .6rem; margin: 0; line-height: 1.35; }
+.alloc-heading > span { font-size: .97rem; font-weight: 720; }
+.alloc-heading > strong { font-family: var(--serif, serif); font-size: clamp(1.35rem, 3vw, 1.75rem); }
+.alloc-strip { display: grid; height: 1.25rem; margin: .58rem 0 .5rem; }
+.alloc-whole { grid-template-columns: 180.6fr 492fr 827.4fr; }
+.alloc-split { grid-template-columns: 164.6fr 327.4fr; }
+.alloc-strip i + i { box-shadow: inset 1px 0 0 white; }
+.alloc-whole i:nth-child(1), .alloc-solar { background-color: var(--solar); }
+.alloc-whole i:nth-child(2), .alloc-ev { background-color: var(--ev); }
+.alloc-whole i:nth-child(3), .alloc-reuse { background-color: var(--reuse); }
+.alloc-split i:first-child, .alloc-plant { background-color: var(--plant); }
+.alloc-split i:last-child, .alloc-site { background-color: var(--site); }
+.alloc-chart .alloc-rows { list-style: none; margin: 0; padding: 0; }
+.alloc-chart .alloc-rows li {
+  display: grid; grid-template-columns: .55rem minmax(0, 1fr) auto; align-items: baseline;
+  gap: .45rem; padding: .35rem 0; font-size: .97rem; line-height: 1.45;
+}
+.alloc-rows li + li { border-top: 1px solid #cbd5c8; }
+.alloc-rows i { width: .55rem; height: .55rem; }
+.alloc-rows b { font-weight: 740; white-space: nowrap; }
+.alloc-highlight { color: #075043; font-weight: 700; }
+.alloc-rows small { display: block; font-size: .86rem; color: #52625b; line-height: 1.45; }
+.alloc-chart .alloc-source { color: #536259; font-size: .9rem; line-height: 1.55; margin: .55rem 0 0; }
+@media print {
+  .alloc-chart { break-inside: avoid; }
+  .alloc-strip i, .alloc-rows i { print-color-adjust: exact; }
+}

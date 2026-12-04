@@ -1,0 +1,61 @@
+
+.archive-plate {
+  margin: 1.7rem 0;
+  border-block: 1px solid #a5b9ac;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  background: #eff3ed;
+  color: #25392f;
+}
+.archive-plate figcaption {
+  font: 700 clamp(1.1rem, 2.5vw, 1.32rem)/1.45 var(--serif);
+  letter-spacing: -.035em;
+  color: #21372d;
+}
+.archive-plate figcaption small, .archive-plate .plate-caption {
+  display: block;
+  font: 400 .9rem/1.6 var(--sans);
+  color: #4b5f55;
+  letter-spacing: 0;
+}
+.archive-plate figcaption small {margin-top: .28rem;}
+.archive-plate .plate-caption {margin: 1rem 0 0;}
+.building-dates {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  padding: 0;
+  margin: 1.1rem 0 .1rem;
+}
+.building-dates li {border-top: 2px solid #a7baab; padding-top: .6rem; font-size: .97rem; line-height: 1.5;}
+.building-dates .issue-date {border-color: #773e25; color: #773e25;}
+.building-dates time {display: block; font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; margin-bottom: .12rem;}
+.archive-sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
+.coupon-plate {background: #f7f1e5; border-color: #c4b599;}
+.coupon-grid {width: 100%; table-layout: fixed; margin: 1rem 0 0; font-variant-numeric: tabular-nums; border-spacing: .22rem;}
+.coupon-grid :is(td, th) {line-height: 1.35; text-align: center; padding: .55rem .1rem;}
+.coupon-grid th {font-size: .88rem;}
+.coupon-grid thead th:first-child {width: 15%;}
+.coupon-grid td {font: 600 clamp(.9rem, 2.4vw, 1.22rem)/1.3 var(--sans); background: #fffaf0; outline: 1px dashed #b4a489; outline-offset: -1px;}
+.coupon-grid td.due {color: #fff; background: #285e4a; outline: 0;}
+.coupon-grid td.due span {font: 500 .77rem/1.35 var(--sans); display: block;}
+.water-plate {background: #eaf2f3; border-color: #a6bdc2;}
+.inscription-keys {margin: .75rem 0 0;}
+.inscription-keys > div {display: grid; grid-template-columns: minmax(8.4rem, .85fr) 1.4fr; align-items: baseline; column-gap: .7rem; padding: .64rem 0; border-bottom: 1px solid #bdced3;}
+.inscription-keys dt {font: 700 clamp(1.12rem, 3.8vw, 1.57rem)/1.45 var(--serif); letter-spacing: -.03em; color: #1b5361;}
+.inscription-keys dd {margin: 0; font-size: 1rem; line-height: 1.5;}
+.terms-plate {background: #f6f2e9; border-color: #c6b89e;}
+.term-ruler {display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .20rem; margin-top: 1.2rem;}
+.term-ruler > * {display: block; height: .9rem; background: #c2c7bc;}
+.term-ruler b {background: #286251;}
+.term-key {display: grid; grid-template-columns: 3fr 5fr; gap: .75rem;}
+.term-key p {margin: .55rem 0 0; font-size: .94rem; line-height: 1.55;}
+.term-key strong {display: block; color: #255941; margin-bottom: .2rem;}
+@media (max-width: 450px) {
+  .inscription-keys > div {grid-template-columns: 1fr; row-gap: .1rem;}
+  .coupon-grid {border-spacing: .14rem;}
+  .coupon-grid th {font-size: .79rem;}
+  .building-dates {column-gap: .45rem;}
+  .building-dates li {font-size: .88rem;}
+}
+@media print {.archive-plate {break-inside: avoid;}}
