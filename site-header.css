@@ -6,7 +6,6 @@
 .header :focus-visible{outline:2px solid #00695C;outline-offset:3px}
 .header .wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:content-box}
 .header svg{display:block}
-.header .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .header .icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .header .nav{min-height:56px;display:flex;align-items:center;gap:32px}
 .header .logo{display:inline-flex;align-items:center;font-size:22px;font-weight:800;line-height:1;letter-spacing:-.05em;color:#00695C}
@@ -32,4 +31,10 @@
   .header .btn-nav .icon{display:none}
 }
 @media (prefers-reduced-motion:reduce){.header *{transition:none!important}}
+
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.header{view-transition-name:site-header}
+::view-transition-group(site-header){animation:none}
+::view-transition-old(site-header){display:none}
+::view-transition-new(site-header){animation:none}
 @media print{.skip,.header{display:none}}

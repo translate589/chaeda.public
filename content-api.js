@@ -217,9 +217,8 @@
 
    
    
-  function statusHtml(state, allHref, newTab) {
-    var all = '<a class="content-status-link" href="' + escapeHtml(allHref) + '"' + (newTab ? ' target="_blank" rel="noopener"' : '') + '>전체 글 보기' +
-      (newTab ? '<span class="sr-only"> (새 탭)</span>' : '') + '</a>';
+  function statusHtml(state, allHref) {
+    var all = '<a class="content-status-link" href="' + escapeHtml(allHref) + '">전체 글 보기</a>';
     if (state === 'loading') return '<p class="content-status-text">글 목록을 불러오고 있어요.</p>';
     if (state === 'empty') return '<p class="content-status-text">아직 보여 드릴 글이 없어요.</p>' + all;
     return '<p class="content-status-text">글 목록을 불러오지 못했어요.</p>' +
