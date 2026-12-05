@@ -29,11 +29,11 @@
 
    
   var KINDS = {
-    COUPON: { label: '이표채', help: '정해진 주기마다 이자를 받아요. 단가는 경과이자를 뺀 가격이에요.', preset: { rate: '5.4', cycle: '1', issuePrice: '', issueDate: '2026-10-23', maturityDate: '2028-11-23' } },
-    SIMPLE_AT_MATURITY: { label: '단리채', help: '만기에 단리 이자를 원금과 한 번에 받아요. 이자 주기는 넣지 않아요.', preset: { rate: '3.5', issuePrice: '', issueDate: '2026-06-15', maturityDate: '2028-06-15' } },
-    COMPOUND: { label: '복리채', help: '해마다 이자가 원금에 붙고 만기에 한 번에 받아요.', preset: { rate: '1.0', issuePrice: '', issueDate: '2026-04-30', maturityDate: '2031-04-30' } },
-    COMPOUND_5_SIMPLE_2: { label: '5년 복리 · 2년 단리', help: '5년은 복리, 남은 기간은 액면 기준 단리로 만기에 한 번에 받아요.', preset: { rate: '2.0', issuePrice: '', issueDate: '2026-02-28', maturityDate: '2033-02-28' } },
-    DISCOUNT: { label: '할인채', help: '이자 없이 액면보다 싸게 사요. 금리 대신 발행 단가를 넣어요(선택).', preset: { rate: '', issuePrice: '9,600', issueDate: '2026-09-01', maturityDate: '2027-09-01' } }
+    COUPON: { label: '이표채', preset: { rate: '5.4', cycle: '1', issuePrice: '', issueDate: '2026-10-23', maturityDate: '2028-11-23' } },
+    SIMPLE_AT_MATURITY: { label: '단리채', preset: { rate: '3.5', issuePrice: '', issueDate: '2026-06-15', maturityDate: '2028-06-15' } },
+    COMPOUND: { label: '복리채', preset: { rate: '1.0', issuePrice: '', issueDate: '2026-04-30', maturityDate: '2031-04-30' } },
+    COMPOUND_5_SIMPLE_2: { label: '5년 복리 · 2년 단리', preset: { rate: '2.0', issuePrice: '', issueDate: '2026-02-28', maturityDate: '2033-02-28' } },
+    DISCOUNT: { label: '할인채', preset: { rate: '', issuePrice: '9,600', issueDate: '2026-09-01', maturityDate: '2027-09-01' } }
   };
 
   function feedbackHost(hostname) {
@@ -125,21 +125,25 @@
 
    
    
-  function dayPriceFill(body) {
+   
+  function dayPriceFill(body, accruedApplies) {
     if (!body || body.price == null || body.price === '') return null;
     var price = Number(body.price);
     var hasClean = body.cleanPrice != null && body.cleanPrice !== '';
     var clean = hasClean ? Number(body.cleanPrice) : null;
     if (!(price > 0) || (hasClean && !(clean > 0))) return null;
+    if (!hasClean && accruedApplies) return { value: null, price: price, accrued: null };
     return { value: hasClean ? clean : price, price: price, accrued: hasClean ? Math.round((price - clean) * 10) / 10 : null };
   }
 
+   
    
   function dayPriceHint(date, result) {
     var day = dotDate(date);
     var fallback = formatWon(DEFAULT_PRICE) + '원을 넣었어요. 아는 가격이 있으면 고쳐 주세요.';
     if (result.failed) return day + ' 거래 가격을 불러오지 못해 ' + fallback;
-    if (!result.fill) return day + '에는 거래가 없어 ' + fallback;
+    if (!result.fill) return day + ' 거래 가격을 확인할 수 없어 ' + fallback;
+    if (result.fill.value == null) return day + ' 거래 가격에서 경과이자를 빼지 못해 ' + fallback;
     var tail = ' 다른 날짜나 가격으로 바꿔도 돼요.';
     if (result.fill.accrued != null) {
       return day + ' 거래 가격 ' + formatPrice(result.fill.price) + '원에서 경과이자 ' + formatPrice(result.fill.accrued) + '원을 뺐어요.' + tail;
@@ -315,7 +319,6 @@
       var meta = KINDS[kind];
       state.kind = kind;
       setPressed('.kinds [data-kind]', function (b) { return b.dataset.kind === kind; });
-      $('kindHelp').textContent = meta.help;
       $('rateField').hidden = kind === 'DISCOUNT';
       $('cycleField').hidden = kind !== 'COUPON';
       $('issuePriceField').hidden = kind !== 'DISCOUNT';
@@ -503,14 +506,16 @@
       var date = $('heroPurchaseDate').value;
       if (!bond || !isIsoDate(date)) {
         setPrice(DEFAULT_PRICE);
-        setPriceHint(bond ? '' : state.mode === 'bond' ? '종목을 고르면 그날 거래 가격으로 바꿔 넣어요.' : '종목을 찾아 조건을 채우면 그날 거래 가격을 넣어요.');
+        setPriceHint('');
         return;
       }
        
       var bounds = purchaseBounds();
       if (purchaseRangeError(date, bounds.issueDate, bounds.maturityDate)) { setPriceHint(''); return; }
       if (!apiBase) { showDayPrice(date, { failed: true }); return; }
-      var key = bond.isin + '|' + date;
+       
+      var accruedApplies = bond.detail ? !!bond.detail.accruedInterestApplies : true;
+      var key = bond.isin + '|' + date + '|' + accruedApplies;
       if (priceCache[key]) { showDayPrice(date, priceCache[key]); return; }
       setPriceHint(dotDate(date) + ' 거래 가격을 찾는 중…');
       var controller = new win.AbortController();
@@ -518,7 +523,7 @@
       request(apiBase + '/bonds/' + encodeURIComponent(bond.isin) + '/prices?date=' + date, controller).then(function (res) {
         if (priceController !== controller) return;
         priceController = null;
-        var result = res.status === 200 && res.body ? { fill: dayPriceFill(res.body) } : { failed: true };
+        var result = res.status === 200 && res.body ? { fill: dayPriceFill(res.body, accruedApplies) } : { failed: true };
         if (!result.failed) priceCache[key] = result;
         showDayPrice(date, result);
       }, function () {
@@ -529,7 +534,7 @@
     }
 
     function showDayPrice(date, result) {
-      setPrice(result.fill ? result.fill.value : DEFAULT_PRICE);
+      setPrice(result.fill && result.fill.value != null ? result.fill.value : DEFAULT_PRICE);
       setPriceHint(dayPriceHint(date, result));
     }
 

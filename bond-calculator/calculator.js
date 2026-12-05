@@ -347,13 +347,14 @@
 
    
    
-  function referenceFill(referencePrice) {
+   
+  function referenceFill(referencePrice, accruedApplies) {
     if (!referencePrice) return null;
     var closePrice = Number(referencePrice.price);
     var hasClean = referencePrice.cleanPrice != null && referencePrice.cleanPrice !== '';
     var cleanPrice = hasClean ? Number(referencePrice.cleanPrice) : null;
     return {
-      value: hasClean ? cleanPrice : closePrice,
+      value: hasClean ? cleanPrice : accruedApplies ? null : closePrice,
       closePrice: closePrice,
       accrued: hasClean ? Math.round((closePrice - cleanPrice) * 10) / 10 : null,
       baseDate: referencePrice.baseDate || null
@@ -455,13 +456,16 @@
       if (!state.bond) return '종목을 고르면 참고 종가를 채워요.';
       var b = state.bond;
       var base = b.bond.accruedInterestApplies ? '액면 1만원당 · 경과이자 제외' : '액면 1만원당 매매 가격 · 경과이자 따로 없음';
-      var fill = referenceFill(b.referencePrice);
+      var fill = referenceFill(b.referencePrice, b.bond.accruedInterestApplies);
       if (state.startPrice) {
         return base + ' · 홈에서 넣은 단가예요' + (fill ? ' · 최근 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? ' (' + dateText(fill.baseDate) + ')' : '') : '');
       }
       if (fill && fill.accrued != null) {
         return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? '(' + dateText(fill.baseDate) + ')' : '') +
           '은 경과이자 포함 가격이라 경과이자 ' + formatNumber(fill.accrued) + '원을 빼서 채웠어요';
+      }
+      if (fill && fill.value == null) {
+        return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? '(' + dateText(fill.baseDate) + ')' : '') + '에서 경과이자를 빼지 못해 직접 입력해요.';
       }
       if (fill) return base + ' · 참고 종가 ' + won(fill.closePrice) + (fill.baseDate ? ' (' + dateText(fill.baseDate) + ')' : '');
       return base + ' · 참고 종가가 없어 직접 입력해요.';
@@ -483,7 +487,9 @@
         updateUrl(null);
         applyKind(state.kind, false);
       } else if (state.bond) {
-        if (state.bond.referencePrice) $('price').value = formatNumber(Number(state.bond.referencePrice.price));
+         
+        var fill = referenceFill(state.bond.referencePrice, state.bond.bond.accruedInterestApplies);
+        if (fill) $('price').value = fill.value != null ? formatNumber(fill.value) : '';
         updateUrl(state.bond.bond.isinCode);
       } else {
         $('price').value = '';
@@ -824,9 +830,10 @@
         if (writeUrl) updateUrl(res.body.bond.isinCode);
         renderPicked();
         $('purchaseDate').value = (start && start.purchaseDate) || todayIso();
-        var fill = referenceFill(res.body.referencePrice);
+        var fill = referenceFill(res.body.referencePrice, res.body.bond.accruedInterestApplies);
+        var filled = !!(fill && fill.value != null);
         state.startPrice = !!(start && start.price);
-        $('price').value = state.startPrice ? formatNumber(start.price) : (fill ? formatNumber(fill.value) : '');
+        $('price').value = state.startPrice ? formatNumber(start.price) : (filled ? formatNumber(fill.value) : '');
         $('priceHint').textContent = priceHint();
         if (res.body.status !== 'SUPPORTED') {
           clearResult(res.body.message);
@@ -834,7 +841,7 @@
           return;
         }
         hideError();
-        if (!res.body.referencePrice && !state.startPrice) {
+        if (!filled && !state.startPrice) {
           clearResult('매입 단가를 넣으면 바로 계산해요.');
           $('price').focus();
           return;

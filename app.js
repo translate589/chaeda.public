@@ -64,60 +64,44 @@
       '<path d="M4.5 3.2c-.3.3-.5.7-.5 1.3v15c0 .6.2 1 .5 1.3l8-7.8-8-7.8zm9.2 6.6L6.3 2.6l9.6 5.4-2.2 1.8zm0 4.4 2.2 1.8-9.6 5.4 7.4-7.2zm3.5-3.4 2.9 1.6c.6.3.6 1 0 1.4l-2.9 1.6-2.4-2.3 2.4-2.3z"/></svg>'
   };
 
-  function closeDrops(hdr) {
-    Array.prototype.forEach.call(hdr.querySelectorAll('.navdrop.is-open'), function (d) {
-      d.classList.remove('is-open');
-      d.querySelector('.navdrop-btn').setAttribute('aria-expanded', 'false');
+   
+  function mountMenu() {
+    var menu = el('menuButton');
+    var navlinks = el('navlinks');
+    if (!menu || !navlinks) return;
+    function setMenu(open) {
+      navlinks.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      menu.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
+    }
+    menu.addEventListener('click', function () { setMenu(!navlinks.classList.contains('open')); });
+    Array.prototype.forEach.call(navlinks.querySelectorAll('a'), function (link) {
+      link.addEventListener('click', function () { setMenu(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navlinks.classList.contains('open')) { setMenu(false); menu.focus(); }
     });
   }
 
   function chrome(page) {
-    var hdr = el('hdr');
     var ftr = el('ftr');
-
-    if (hdr) {
-      var nav = C.site.nav.filter(function (n) {
-        return !n.feedbackOnly || feedbackHost;
-      }).map(function (n) {
-        if (n.children) {
-          var active = n.children.some(function (c) { return c.key === page; });
-          var items = n.children.map(function (c) {
-            return '<a href="' + href(c.file) + '"' + (c.key === page ? ' aria-current="page"' : '') + '>' + esc(c.label) + '</a>';
-          }).join('');
-          return '<div class="navdrop' + (active ? ' is-active' : '') + '">' +
-            '<button type="button" class="navdrop-btn" aria-haspopup="true" aria-expanded="false">' + esc(n.label) +
-            ico('expand_more', 'navdrop-caret') + '</button>' +
-            '<div class="navdrop-menu">' + items + '</div></div>';
-        }
-        return '<a href="' + href(n.file) + '"' + (n.key === page ? ' aria-current="page"' : '') + '>' + esc(n.label) + '</a>';
-      }).join('');
-      hdr.innerHTML = '<a class="skip" href="#main">본문 바로가기</a><div class="wrap">' +
-        '<a class="brand" href="' + href('index.html') + '"><span class="mark" aria-hidden="true">' + esc(C.site.logoText) + '</span>' +
-        '<span class="brandname">' + esc(C.site.name) + '</span></a>' +
-        '<nav class="nav" aria-label="주요 메뉴">' + nav + '</nav></div>';
-      Array.prototype.forEach.call(hdr.querySelectorAll('.navdrop-btn'), function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var drop = btn.parentNode;
-          var wasOpen = drop.classList.contains('is-open');
-          closeDrops(hdr);
-          if (!wasOpen) {
-            drop.classList.add('is-open');
-            btn.setAttribute('aria-expanded', 'true');
-          }
-        });
-      });
-      document.addEventListener('click', function () { closeDrops(hdr); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeDrops(hdr); }
-      });
+    var navlinks = el('navlinks');
+    if (navlinks && !feedbackHost) {
+      Array.prototype.forEach.call(navlinks.querySelectorAll('[data-feedback-only]'), function (link) { link.hidden = true; });
     }
+    mountMenu();
 
     if (ftr) {
+      var links = C.footer.links.filter(function (n) {
+        return !n.feedbackOnly || feedbackHost;
+      }).map(function (n) {
+        return '<a href="' + href(n.file) + '"' + (n.key === page ? ' aria-current="page"' : '') + '>' + esc(n.label) + '</a>';
+      }).join('');
       ftr.innerHTML = '<div class="wrap"><div class="lines">' +
         C.footer.lines.map(esc).join('<br>') +
         '<span class="copy">' + esc(C.footer.copyright) + '</span>' +
-        '</div></div>';
+        '</div><nav class="ftr-links" aria-label="사이트 링크">' + links + '</nav></div>';
     }
   }
 

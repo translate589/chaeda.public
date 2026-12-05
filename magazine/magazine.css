@@ -78,6 +78,10 @@ figure .caption { margin-top: .9rem; }
 .next-read-title { display: block; margin-top: .35rem; font-size: 1.12rem; line-height: 1.45; }
 .next-read-sub { display: block; margin-top: .3rem; font-size: .93rem; line-height: 1.6; color: var(--muted); }
 .next-read-series { display: inline-flex; align-items: center; min-height: 44px; font-size: .93rem; font-weight: 700; }
+
+.header ~ .reading-layout .contents{top:calc(57px + 2.25rem)}
+.header ~ .reading-layout .article section,
+.header ~ .reading-layout .article h2{scroll-margin-top:calc(57px + 1.5rem)}
 .shelf { max-width: 63rem; }
 .shelf-header { max-width: 47rem; }
 .shelf-header.magazine-heading { max-width: none; padding-top: 1rem; }

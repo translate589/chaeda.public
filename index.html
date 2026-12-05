@@ -21,6 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"채다","url":"https://chaeda.kr/","inLanguage":"ko-KR","description":"채권 정보·수익 계산·보유 관리 앱"}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="site-header.css?v=20261205-2">
 <style>
 :root{
   --mint100:#E0F2F1;--mint200:#B2DFDB;--mint300:#80CBC4;--mint400:#4DB6AC;--mint500:#009688;--mint600:#00796B;--mint700:#00695C;--mint800:#00594E;
@@ -43,19 +44,6 @@ button{font:inherit;letter-spacing:inherit}
 .icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--sky800);outline-offset:3px;border-radius:4px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:content-box}
-.skip{position:absolute;left:8px;top:-100px;z-index:100;padding:12px;background:var(--white)}
-.skip:focus{top:8px}
-
-.header{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--g200)}
-.nav{min-height:56px;display:flex;align-items:center;gap:32px}
-.logo{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:800;line-height:1;letter-spacing:-.05em;color:var(--mint700)}
-.navlinks{display:flex;align-items:center;gap:24px;margin-left:auto;font-size:14px;font-weight:600}
-.navlinks a{display:inline-flex;align-items:center;min-height:44px;color:var(--g800);transition:color .15s}
-.navlinks a:hover{color:var(--mint700)}
-.menu-btn{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:none;color:var(--g900);cursor:pointer}
-.btn-nav{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:var(--mint600);color:var(--white);font-size:14px;font-weight:700;white-space:nowrap;transition:background-color .15s}
-.btn-nav:hover{background:var(--mint700)}
-.btn-nav .icon{width:16px;height:16px}
 
 .eyebrow{display:inline-flex;padding:4px 12px;border-radius:999px;background:var(--mint100);color:var(--mint700);font-size:13px;font-weight:700}
 .textlink{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700}
@@ -126,7 +114,6 @@ button{font:inherit;letter-spacing:inherit}
 .kinds button{height:36px;padding:0 12px;border:1px solid var(--g300);border-radius:999px;background:var(--white);color:var(--g800);font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .kinds button:hover{border-color:var(--mint400)}
 .kinds button[aria-pressed="true"]{border-color:var(--mint600);background:var(--mint600);color:var(--white)}
-.kind-help{margin-top:8px;font-size:13px;color:var(--g700)}
 .fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .field{flex:1 1 140px;min-width:0}
 .field label{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--g700)}
@@ -262,13 +249,6 @@ button{font:inherit;letter-spacing:inherit}
 @media(max-width:760px){
   html{scroll-padding-top:64px}
   .wrap{padding:0 16px}
-  .nav{gap:8px}
-  .menu-btn{display:inline-flex;margin-left:auto}
-  .navlinks{display:none;position:absolute;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:8px 16px 16px;background:var(--white);border-bottom:1px solid var(--g200)}
-  .navlinks.open{display:flex}
-  .navlinks a{border-bottom:1px solid var(--g200)}
-  .navlinks a:last-child{border-bottom:0}
-  .btn-nav .icon{display:none}
   .section{padding-top:32px}
   .section-head h2,.app h2{font-size:22px}
   .hero{padding:32px 16px 24px}
@@ -356,6 +336,8 @@ button{font:inherit;letter-spacing:inherit}
 <a href="#first">채권 첫걸음</a>
 <a href="bond-calculator/">채권 계산기</a>
 <a href="#app">앱 소개</a>
+<a href="feedback/" data-feedback-only>의견 남기기</a>
+<a href="support.html">지원 · 문의</a>
 </div>
 <button class="menu-btn" id="menuButton" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="메뉴 열기"><svg class="icon"><use href="#i-menu"/></svg></button>
 <a href="#app" class="btn-nav"><svg class="icon"><use href="#i-phone"/></svg>앱 다운로드</a>
@@ -401,7 +383,6 @@ button{font:inherit;letter-spacing:inherit}
 <button type="button" data-kind="COMPOUND_5_SIMPLE_2" aria-pressed="false">5년 복리 · 2년 단리</button>
 <button type="button" data-kind="DISCOUNT" aria-pressed="false">할인채</button>
 </div></div>
-<p class="kind-help" id="kindHelp"></p>
 <div class="fields">
 <div class="field" id="rateField"><label for="heroRate">표면금리</label><div class="field-box"><input id="heroRate" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
 <div class="field" id="cycleField"><label for="heroCycle">이자 주기</label><div class="field-box"><select id="heroCycle"><option value="1">1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option></select></div></div>
@@ -428,9 +409,9 @@ button{font:inherit;letter-spacing:inherit}
 <div class="interests">
 <span>이런 분이라면 여기부터 보세요</span>
 <nav aria-label="관심사별 바로가기">
-<a class="interest interest-invest" href="#app"><svg class="icon"><use href="#i-chart"/></svg><span>이미 투자하고 있어요</span><svg class="icon go"><use href="#i-arrow"/></svg></a>
-<a class="interest interest-start" href="#first"><svg class="icon"><use href="#i-wallet"/></svg><span>채권 투자를 시작하고 싶어요</span><svg class="icon go"><use href="#i-arrow"/></svg></a>
 <a class="interest interest-story" href="#magazine"><svg class="icon"><use href="#i-book"/></svg><span>채권 이야기가 궁금해요</span><svg class="icon go"><use href="#i-arrow"/></svg></a>
+<a class="interest interest-start" href="#first"><svg class="icon"><use href="#i-wallet"/></svg><span>채권 투자를 시작하고 싶어요</span><svg class="icon go"><use href="#i-arrow"/></svg></a>
+<a class="interest interest-invest" href="#app"><svg class="icon"><use href="#i-chart"/></svg><span>이미 투자하고 있어요</span><svg class="icon go"><use href="#i-arrow"/></svg></a>
 </nav>
 </div>
 </div>
@@ -546,7 +527,7 @@ button{font:inherit;letter-spacing:inherit}
 </div>
 </footer>
 
-<script src="home.js?v=home-20261205-3"></script>
+<script src="home.js?v=home-20261205-5"></script>
 <script src="acquisition.js?v=acquisition-20261022-2"></script>
 <script src="acquisition-config.js?v=acquisition-20261022-2"></script>
 <script src="posthog-acquisition.js?v=acquisition-20261022-2"></script>
