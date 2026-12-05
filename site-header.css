@@ -32,7 +32,6 @@
 }
 @media (prefers-reduced-motion:reduce){.header *{transition:none!important}}
 
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .header{view-transition-name:site-header}
 ::view-transition-group(site-header){animation:none}
 ::view-transition-old(site-header){display:none}
