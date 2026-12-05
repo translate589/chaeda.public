@@ -21,7 +21,7 @@
   function load(index) {
     if (index === files.length) { finish(false); return; }
     var url = new URL(files[index], base);
-    url.search = '?v=acquisition-20261022-2';
+    url.search = '?v=acquisition-20261206-1';
     var script = doc.createElement('script');
     script.src = url.href;
     script.async = false;

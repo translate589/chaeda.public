@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="connect-src https://api.chaeda.kr http://127.0.0.1:8080 http://localhost:8080; form-action 'none'">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy" content="connect-src https://api.chaeda.kr http://127.0.0.1:8080 http://localhost:8080 https://us.i.posthog.com; form-action 'none'">
   <meta name="description" content="채권을 찾거나 조건을 직접 넣고, 내 매입 단가로 이자 지급 일정과 만기 수령액, 보유기간 수익률·단순 연환산·만기수익률을 계산해 보세요.">
   <meta name="theme-color" content="#009688">
   <title>채권 수익률 계산기 | 채다</title>
@@ -195,6 +195,9 @@
   <footer class="ftr" id="ftr"><div class="wrap"><div class="lines">채다 · 채권 정보·관리 도구<br><a href="../support.html">지원 · 문의</a> · <a href="../privacy.html">개인정보처리방침</a></div></div></footer>
   <script src="../content.js?v=20261127-1"></script>
   <script src="../app.js?v=20261205-2"></script>
-  <script src="calculator.js?v=20261205-3"></script>
+  <script src="calculator.js?v=20261206-1"></script>
+  <script src="../acquisition.js?v=acquisition-20261206-1"></script>
+  <script src="../acquisition-config.js?v=acquisition-20261206-1"></script>
+  <script src="../posthog-acquisition.js?v=acquisition-20261206-1"></script>
 </body>
 </html>

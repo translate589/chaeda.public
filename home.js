@@ -241,6 +241,17 @@
     var detailPending = false;
     var priceController = null;
     var priceCache = {};
+    var dayPrice = false;
+
+    function track(name, details, options) {
+      var acquisition = win.ChaedaAcquisition;
+      if (acquisition && typeof acquisition.track === 'function') acquisition.track(name, details, options);
+    }
+
+    function campaignLink(href) {
+      var acquisition = win.ChaedaAcquisition;
+      return acquisition && typeof acquisition.campaignLink === 'function' ? acquisition.campaignLink(href) : href;
+    }
 
     function make(tag, props, children) {
       var node = doc.createElement(tag);
@@ -381,12 +392,18 @@
         showMatches('찾는 중…', [], '');
         request(apiBase + '/bonds?limit=' + SEARCH_LIMIT + '&q=' + encodeURIComponent(q), controller).then(function (res) {
           if (searchController !== controller) return;
-          if (res.status !== 200 || !res.body || !Array.isArray(res.body.items)) { showMatches('검색 결과', [], SEARCH_FAILED); return; }
+          if (res.status !== 200 || !res.body || !Array.isArray(res.body.items)) {
+            showMatches('검색 결과', [], SEARCH_FAILED);
+            track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
+            return;
+          }
           var items = res.body.items;
           showMatches(items.length ? '검색 결과 ' + formatWon(res.body.totalCount || items.length) + '건' : '검색 결과', items, items.length ? '' : '‘' + q + '’에 맞는 종목이 없어요.');
+          track('web_calc_search', { placement: 'hero', result: items.length ? 'has_results' : 'empty' }, { once: true });
         }, function () {
           if (searchController !== controller) return;
           showMatches('검색 결과', [], SEARCH_FAILED);
+          track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
         });
       }, SEARCH_DELAY_MS);
     }
@@ -432,11 +449,15 @@
           }
           if (state.mode === 'direct') fillTerms(bond);
           renderPicked();
+          track('web_calc_bond_select', { placement: 'hero', result: bond.unsupported ? 'unsupported' : 'supported', kind: d.interestKind });
+        } else {
+          track('web_calc_bond_select', { placement: 'hero', result: 'error' });
         }
         syncPurchase();
       }, function () {
         if (detailController !== controller || state.bond !== bond) return;
         detailPending = false;
+        track('web_calc_bond_select', { placement: 'hero', result: 'error' });
         syncPurchase();
       });
     }
@@ -506,6 +527,7 @@
       var date = $('heroPurchaseDate').value;
       if (!bond || !isIsoDate(date)) {
         setPrice(DEFAULT_PRICE);
+        dayPrice = false;
         setPriceHint('');
         return;
       }
@@ -534,7 +556,8 @@
     }
 
     function showDayPrice(date, result) {
-      setPrice(result.fill && result.fill.value != null ? result.fill.value : DEFAULT_PRICE);
+      dayPrice = !!(result.fill && result.fill.value != null);
+      setPrice(dayPrice ? result.fill.value : DEFAULT_PRICE);
       setPriceHint(dayPriceHint(date, result));
     }
 
@@ -550,11 +573,18 @@
       var message = validate(input);
       if (message) { setError(message); return; }
       setError('');
-      win.location.assign(new win.URL(CALCULATOR_PATH + '?' + calculatorQuery(input), doc.baseURI).href);
+      track('web_calc_submit', {
+        placement: 'hero',
+        mode: input.mode === 'bond' ? 'search' : 'direct',
+        kind: input.mode === 'bond' ? (state.bond && state.bond.detail && state.bond.detail.interestKind) : input.kind,
+        price_source: state.priceEdited ? 'edited' : dayPrice ? 'day_price' : 'default'
+      });
+      win.location.assign(campaignLink(new win.URL(CALCULATOR_PATH + '?' + calculatorQuery(input), doc.baseURI).href));
     }
 
     doc.querySelectorAll('[data-mode]').forEach(function (button) {
       button.addEventListener('click', function () {
+        if (state.mode !== button.dataset.mode) track('web_calc_mode_change', { placement: 'hero', mode: button.dataset.mode === 'bond' ? 'search' : 'direct' });
         setMode(button.dataset.mode);
         if (button.dataset.mode === 'direct' && button.closest('#heroMatches')) $('heroRate').focus();
       });

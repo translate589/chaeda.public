@@ -393,6 +393,27 @@
     var calcController = null;
     var searchController = null;
     var announceTimer = null;
+    var resultEntry = 'default';
+
+    function track(name, details, options) {
+      var acquisition = win.ChaedaAcquisition;
+      if (acquisition && typeof acquisition.track === 'function') acquisition.track(name, details, options);
+    }
+
+    function trackMode(mode) {
+      if (state.mode !== mode) track('web_calc_mode_change', { placement: 'calculator', mode: mode === 'bond' ? 'search' : 'direct' });
+    }
+
+    function trackResult(result) {
+      track('web_calc_result', {
+        placement: 'calculator',
+        result: result,
+        mode: state.mode === 'bond' ? 'search' : 'direct',
+        kind: state.mode === 'bond' ? (state.bond && state.bond.bond && state.bond.bond.interestKind) : state.kind,
+        entry: resultEntry
+      }, { once: true });
+      resultEntry = 'manual';
+    }
 
     function el(tag, attrs, children) {
       var node = doc.createElement(tag);
@@ -719,15 +740,19 @@
             var name = body.result.bond.bondName || '입력한 조건';
             var scenario = state.tax === 'post' ? body.result.postTax : body.result.preTax;
             announce(name + ' · 만기일 예상 수령액 ' + won(scenario.maturityPaymentAmount) + ' (' + (state.tax === 'post' ? '세후' : '세전') + ')');
+            trackResult('supported');
           } else if (res.status === 200 && body && body.message) {
             clearResult();
             showError(body.message, fieldId(body.field), false);
+            trackResult('unsupported');
           } else if (res.status === 422) {
             clearResult();
             showError('입력값을 다시 확인해 주세요.', null, false);
+            trackResult('invalid');
           } else {
             clearResult('계산 서버 응답을 받지 못했어요.');
             showError('계산 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', null, true);
+            trackResult('error');
           }
         }, function (error) {
           if (calcController !== controller) return;
@@ -735,6 +760,7 @@
           if (error && error.name === 'AbortError' && controller.signal.aborted && calcController !== controller) return;
           clearResult('계산 서버 응답을 받지 못했어요.');
           showError('계산 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', null, true);
+          trackResult('error');
         });
     }
 
@@ -756,7 +782,7 @@
         var empty = el('li', { class: 'bc-match-empty', role: 'presentation' }, [doc.createTextNode(message || '맞는 종목이 없어요. 종목명이나 ISIN을 다시 확인해 주세요.')]);
         if (!message) {
           var toDirect = el('button', { type: 'button', text: '조건 직접 입력으로 계산하기' });
-          toDirect.addEventListener('click', function () { hideMatches(); setMode('direct'); });
+          toDirect.addEventListener('click', function () { hideMatches(); trackMode('direct'); setMode('direct'); });
           empty.appendChild(toDirect);
         }
         nodes = [empty];
@@ -787,11 +813,17 @@
         renderMatches([], '찾는 중…');
         request(apiBase + '/bonds?limit=10&q=' + encodeURIComponent(q), {}, controller).then(function (res) {
           if (searchController !== controller) return;
-          if (res.status === 200 && res.body && Array.isArray(res.body.items)) renderMatches(res.body.items);
-          else renderMatches([], '검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          if (res.status === 200 && res.body && Array.isArray(res.body.items)) {
+            renderMatches(res.body.items);
+            track('web_calc_search', { placement: 'calculator', result: res.body.items.length ? 'has_results' : 'empty' }, { once: true });
+          } else {
+            renderMatches([], '검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+            track('web_calc_search', { placement: 'calculator', result: 'error' }, { once: true });
+          }
         }, function () {
           if (searchController !== controller) return;
           renderMatches([], '검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          track('web_calc_search', { placement: 'calculator', result: 'error' }, { once: true });
         });
       }, 250);
     }
@@ -813,18 +845,22 @@
       $('clearQuery').hidden = true;
       if (!apiBase) { showError('이 주소에서는 계산 서버에 연결할 수 없어요.', null, false); return; }
       var controller = new win.AbortController();
+      var select = function (result, kind) { if (!start) track('web_calc_bond_select', { placement: 'calculator', result: result, kind: kind }); };
       request(apiBase + '/bonds/' + encodeURIComponent(isinCode), {}, controller).then(function (res) {
         if (res.status === 404) {
           state.bond = null;
           renderPicked();
           clearResult();
           showError('이 종목을 찾을 수 없어요. 다시 검색해 주세요.', 'query', false);
+          select('error');
           return;
         }
         if (res.status !== 200 || !res.body || !res.body.bond) {
           showError('종목 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', null, false);
+          select('error');
           return;
         }
+        select(res.body.status === 'SUPPORTED' ? 'supported' : 'unsupported', res.body.bond.interestKind);
         state.bond = res.body;
         state.roundsOpen = false;
         if (writeUrl) updateUrl(res.body.bond.isinCode);
@@ -849,6 +885,7 @@
         scheduleCalc(0);
       }, function () {
         showError('종목 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', null, false);
+        select('error');
       });
     }
 
@@ -893,7 +930,7 @@
 
 
     Array.prototype.forEach.call(doc.querySelectorAll('[data-mode]'), function (button) {
-      button.addEventListener('click', function () { setMode(button.getAttribute('data-mode')); });
+      button.addEventListener('click', function () { trackMode(button.getAttribute('data-mode')); setMode(button.getAttribute('data-mode')); });
     });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-kind]'), function (button) {
       button.addEventListener('click', function () {
@@ -966,6 +1003,7 @@
 
     $('purchaseDate').value = todayIso();
     var start = startParams(win.location.href);
+    if (start.bond || start.direct || start.budget || start.price || start.purchaseDate) resultEntry = 'prefilled';
     if (start.budget) $('budget').value = formatNumber(start.budget);
     if (start.purchaseDate) $('purchaseDate').value = start.purchaseDate;
     syncBudgetChips();

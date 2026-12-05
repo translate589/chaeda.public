@@ -108,6 +108,11 @@
     try { items = JSON.parse(data.textContent); } catch (error) { return; }
     var statusTimer = null;
 
+    function track(name, details, options) {
+      var acquisition = win.ChaedaAcquisition;
+      if (acquisition && typeof acquisition.track === 'function') acquisition.track(name, details, options);
+    }
+
     function render() {
       var query = input.value;
       var found = search(items, query);
@@ -134,7 +139,10 @@
       list.hidden = !found.length;
        
       win.clearTimeout(statusTimer);
-      statusTimer = win.setTimeout(function () { status.textContent = statusText(query, found.length, items.length); }, 300);
+      statusTimer = win.setTimeout(function () {
+        status.textContent = statusText(query, found.length, items.length);
+        if (terms(query).length) track('web_magazine_search', { result: found.length ? 'has_results' : 'empty' }, { once: true });
+      }, 300);
     }
 
     function setOpen(open, returnFocus) {
@@ -142,6 +150,7 @@
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? '글 찾기 닫기' : '글 찾기');
       if (open) {
+        track('web_magazine_search', { result: 'opened' }, { once: true });
         render();
         input.focus();
       } else if (returnFocus) {
@@ -156,7 +165,10 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var first = list.querySelector('a');
-      if (first) win.location.href = first.href;
+      if (!first) return;
+      track('web_link_click', { href: first.href, placement: 'search' });
+      var acquisition = win.ChaedaAcquisition;
+      win.location.href = acquisition && typeof acquisition.campaignLink === 'function' ? acquisition.campaignLink(first.href) : first.href;
     });
     panel.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false, true); }
