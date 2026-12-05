@@ -14,7 +14,7 @@
   var TIMEOUT_MS = 8000;
    
    
-  var PRODUCTION_ENABLED = false;
+  var PRODUCTION_ENABLED = true;
   var MOCK_STATES = ['empty', 'error', 'slow', 'timeout', 'new-article'];
   var SLUG = /^[a-z0-9-]+$/;
   var ARTICLE_PATH = /^\/magazine\/[a-z0-9-]+\.html$/;
