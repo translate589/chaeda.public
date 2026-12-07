@@ -66,11 +66,6 @@ button{font:inherit;letter-spacing:inherit}
 .mode{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--mint700)}
 .mode button{height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--on-color-muted);font-size:14px;font-weight:700;cursor:pointer;transition:background-color .15s,color .15s}
 .mode button[aria-pressed="true"]{background:var(--white);color:var(--mint700)}
-.search{display:flex;align-items:center;gap:12px;width:100%;height:64px;margin-top:16px;padding:8px 8px 8px 20px;border-radius:16px;background:var(--white);color:var(--g900);box-shadow:var(--shadow-float)}
-.search:focus-within{outline:2px solid var(--white);outline-offset:3px}
-.search>.icon{width:22px;height:22px;color:var(--g600)}
-.search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--g900)}
-.search input::placeholder{color:var(--g600)}
 .btn-go{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--mint600);color:var(--white);font-size:16px;font-weight:700;cursor:pointer;transition:background-color .15s}
 .btn-go:hover{background:var(--mint700)}
 .hero .btn-go:focus-visible{outline-color:var(--mint700)}
@@ -85,58 +80,89 @@ button{font:inherit;letter-spacing:inherit}
 .interest-start .icon:first-child{color:var(--lav600)}
 .interest-story .icon:first-child{color:var(--sky800)}
 [hidden]{display:none!important}
-.hero-input{display:flex;flex-direction:column;align-items:center;width:100%;max-width:840px;margin-top:24px}
+.hero-input{display:flex;flex-direction:column;align-items:center;width:100%;max-width:960px;margin-top:24px}
 .hero-controls{display:flex;justify-content:center;width:100%}
-.hero-panels{width:100%;margin-top:12px}
-.hero-panels.is-animating{overflow:clip;overflow-clip-margin:24px}
-.search-wrap{position:relative;width:100%}
-.search-wrap .search{margin-top:0}
-.picked{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left}
-.picked-tag{flex:none;padding:4px 8px;border-radius:999px;background:var(--mint100);color:var(--mint700);font-size:12px;font-weight:700}
-.picked strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700}
-.picked-sub{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--g700)}
-.icon-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--g600);cursor:pointer}
-.icon-btn:hover{background:var(--g100)}
-.icon-btn .icon{width:18px;height:18px}
-.matches{position:absolute;z-index:15;left:0;right:0;top:72px;padding:8px;border-radius:16px;background:var(--white);color:var(--g900);text-align:left;box-shadow:var(--shadow-float)}
-.matches-head{padding:4px 12px 8px;font-size:12px;font-weight:700;color:var(--g700)}
-.matches ul{margin:0;padding:0;list-style:none}
-.matches li button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:0;border-radius:12px;background:transparent;text-align:left;color:var(--g900);cursor:pointer}
-.matches li button:hover,.matches li button:focus-visible{background:var(--g100)}
-.matches li strong{font-size:16px;font-weight:700}
-.matches li span{font-size:13px;color:var(--g700)}
-.matches-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px;font-size:14px;color:var(--g700)}
+.hero-board{display:flex;align-items:stretch;gap:16px;width:100%;min-height:270px;margin-top:12px;text-align:left}
+.finder,.calc{border-radius:16px;background:var(--white);color:var(--g900);box-shadow:var(--shadow-float)}
+.finder :focus-visible,.calc :focus-visible{outline-color:var(--mint700)}
+.finder{flex:0 0 340px;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.finder-bond{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.finder-search{flex:none;display:flex;align-items:center;gap:8px;height:40px;margin:8px;padding:0 8px 0 12px;border:1px solid var(--mint400);border-radius:12px;transition:border-color .15s}
+.finder-search:focus-within{border-color:var(--mint600)}
+.finder-search>.icon{width:18px;height:18px;color:var(--mint700)}
+.finder-search input{flex:1;min-width:0;height:36px;border:0;outline:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--g900)}
+.finder-search input::placeholder{color:var(--g600)}
+.finder-search input::-webkit-search-cancel-button{display:none}
+.finder-search :focus-visible{outline:0}
+.finder-count{flex:none;font-size:11px;font-weight:600;color:var(--g600)}
+.finder-clear{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:999px;background:var(--g100);color:var(--g700);cursor:pointer}
+.finder-clear .icon{width:14px;height:14px}
+.finder-body{flex:1 1 0;min-height:0;display:flex;border-top:1px solid var(--g200)}
+.bond-list{position:relative;flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--g300) transparent}
+.bond-list:focus-visible{outline-offset:-2px}
+.bond-list-sticky,.bond-list-head{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 12px;border-bottom:1px solid var(--g200);background:var(--g100)}
+.bond-list-sticky{position:sticky;top:0;z-index:1;margin-bottom:-24px}
+.bond-list-sticky b,.bond-list-head b{font-size:12px;font-weight:800;color:var(--g800)}
+.bond-list-sticky small,.bond-list-head small{font-size:11px;font-weight:600;color:var(--g700)}
+.bond-list-space{position:relative;margin:0;padding:0;list-style:none}
+.bond-list-space>li{position:absolute;left:0;right:0}
+.bond-row{width:100%;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-bottom:1px solid var(--g200);background:var(--white);text-align:left;color:var(--g900);cursor:pointer}
+.bond-row:hover{background:var(--g100)}
+.bond-row[aria-pressed="true"]{background:var(--mint100)}
+.bond-row:focus-visible{outline-offset:-2px;border-radius:0}
+.bond-row>span{flex:1;min-width:0}
+.bond-row strong,.bond-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bond-row strong{font-size:13px;font-weight:700;line-height:1.4}
+.bond-row[aria-pressed="true"] strong{color:var(--mint700)}
+.bond-row small{font-size:11px;line-height:1.4;color:var(--g700)}
+.bond-row .icon{width:16px;height:16px;color:var(--mint700);stroke-width:2.4;visibility:hidden}
+.bond-row[aria-pressed="true"] .icon{visibility:visible}
+.bond-list-note{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 12px;font-size:12px;line-height:1.6;color:var(--g800)}
 .btn-line{height:40px;padding:0 12px;border:1px solid var(--mint300);border-radius:12px;background:var(--white);color:var(--mint700);font-size:14px;font-weight:700;cursor:pointer}
-.direct{width:100%;padding:20px;border-radius:16px;background:var(--white);color:var(--g900);text-align:left;box-shadow:var(--shadow-float)}
-.direct :focus-visible{outline-color:var(--mint700)}
-.kind-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.kind-row>span{margin-right:4px;font-size:13px;font-weight:700;color:var(--g700)}
+.initials{flex:none;width:24px;display:flex;flex-direction:column;padding:4px 0;border-left:1px solid var(--g200)}
+.initials button{flex:1 1 0;min-height:0;display:grid;place-items:center;padding:0;border:0;background:transparent;font-size:11px;font-weight:800;line-height:1;color:var(--mint700);cursor:pointer}
+.initials button:hover{background:var(--mint100)}
+.initials button:disabled{background:transparent;color:var(--g300);cursor:default}
+.finder-direct{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 16px;overflow-y:auto}
+.kind-label{display:block;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--g700)}
 .kinds{display:flex;flex-wrap:wrap;gap:8px}
-.kinds button{height:36px;padding:0 12px;border:1px solid var(--g300);border-radius:999px;background:var(--white);color:var(--g800);font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.kinds button{height:32px;padding:0 12px;border:1px solid var(--g300);border-radius:999px;background:var(--white);color:var(--g800);font-size:12px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .kinds button:hover{border-color:var(--mint400)}
 .kinds button[aria-pressed="true"]{border-color:var(--mint600);background:var(--mint600);color:var(--white)}
-.fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-.field{flex:1 1 140px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.field{min-width:0}
 .field label{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--g700)}
 .field-box{display:flex;align-items:center;gap:4px;height:48px;padding:0 8px 0 12px;border:1px solid var(--g300);border-radius:12px;background:var(--white);transition:border-color .15s}
 .field-box:focus-within{border-color:var(--mint600)}
 .field-box input,.field-box select{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--g900)}
 .field-box select{cursor:pointer}
 .field-box span{flex:none;font-size:14px;color:var(--g700)}
-
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"terms terms terms" "budget amounts amounts" "date price go" "hint hint hint";column-gap:12px;margin-top:12px}
-.buy-budget{grid-area:budget;margin-bottom:16px}
-.amounts{grid-area:amounts;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;margin-bottom:16px}
+.fields .field-box{height:40px}
+.fields .field-box input,.fields .field-box select{height:36px;font-size:14px}
+.field-box input.num{text-align:right}
+.calc{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"info info info" "budget amounts amounts" "date price go" "hint hint hint";align-content:start;column-gap:12px;row-gap:8px;padding:12px 20px}
+.bond-info{grid-area:info;min-width:0;margin-bottom:4px;padding-bottom:8px;border-bottom:1px solid var(--g200)}
+.bond-empty,.picked{display:flex;align-items:center;gap:8px;min-width:0;min-height:32px}
+.bond-empty-icon{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--g100);color:var(--g600)}
+.bond-empty-icon .icon{width:16px;height:16px}
+.bond-empty strong{flex:none;font-size:15px;font-weight:700;color:var(--g800)}
+.bond-empty-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--g600)}
+.picked-tag{flex:none;padding:4px 8px;border-radius:999px;background:var(--mint100);color:var(--mint700);font-size:12px;font-weight:700}
+.picked strong{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700}
+.picked-sub{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--g700)}
+.icon-btn{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:12px;background:transparent;color:var(--g600);cursor:pointer}
+.icon-btn:hover{background:var(--g100)}
+.icon-btn .icon{width:18px;height:18px}
+.buy-budget{grid-area:budget}
+.amounts{grid-area:amounts;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px}
 .amounts button{height:36px;padding:0 12px;border:1px solid var(--g300);border-radius:999px;background:var(--white);color:var(--g800);font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .amounts button:hover{border-color:var(--mint400)}
 .amounts button[aria-pressed="true"]{border-color:var(--mint600);background:var(--mint600);color:var(--white)}
-.terms{grid-area:terms;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--g200)}
 .buy-date{grid-area:date}
 .buy-price{grid-area:price}
 .buy-go{grid-area:go;align-self:end;justify-content:center}
-.price-hint{grid-area:hint;margin-top:8px;font-size:13px;color:var(--g700)}
+.price-hint{grid-area:hint;font-size:12px;line-height:1.5;color:var(--g700)}
 .price-hint:empty{display:none}
-.field-box input.num{text-align:right}
 .hero-error{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--white)}
 .hero-error .icon{width:18px;height:18px}
 .arr{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--white)}
@@ -243,6 +269,12 @@ button{font:inherit;letter-spacing:inherit}
 .footer-legal .privacy{font-weight:700;color:var(--g900)}
 .footer-note{max-width:960px;font-size:12px;font-weight:600;color:var(--g600)}
 
+@media(max-width:1000px){
+  .hero-board{flex-direction:column}
+  .finder{flex:none}
+  .finder-bond{flex:none;height:360px}
+  .calc{flex:none}
+}
 @media(max-width:959px){
   .interests>span{display:none}
   .mag-hook-art{flex-basis:400px}
@@ -258,19 +290,13 @@ button{font:inherit;letter-spacing:inherit}
   .hero-controls{flex-direction:column;align-items:stretch;gap:12px}
   .mode{align-self:stretch}
   .mode button{flex:1;height:44px;padding:0 8px}
-  .search{height:56px;gap:8px;padding:6px 6px 6px 16px}
-  .search>.icon{width:20px;height:20px}
   .btn-go{height:44px;padding:0 16px}
   .interests{flex-direction:column;margin-top:20px;padding-top:16px}
-  .matches{top:64px}
-  .picked-sub,.picked-tag{display:none}
-  .direct{padding:16px}
-  .calc{grid-template-columns:minmax(0,1fr);grid-template-areas:"terms" "budget" "amounts" "date" "price" "hint" "go"}
-  .buy-budget{margin-bottom:0}
-  .amounts{flex-wrap:nowrap;gap:4px;min-height:0;margin:8px 0 0}
+  .picked-sub,.bond-empty-sub{display:none}
+  .calc{grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "budget" "amounts" "date" "price" "hint" "go";padding:16px}
+  .amounts{flex-wrap:nowrap;gap:4px;min-height:0}
   .amounts button{flex:1 1 auto;height:44px;padding:0 4px;white-space:nowrap}
-  .buy-date,.buy-price{margin-top:12px}
-  .buy-go{margin-top:12px}
+  .buy-go{margin-top:4px}
   .mag-hook{flex-direction:column;min-height:0}
   .mag-hook-copy{gap:8px;padding:24px}
   .mag-hook h2{font-size:22px;line-height:1.4}
@@ -325,6 +351,7 @@ button{font:inherit;letter-spacing:inherit}
 <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
 </svg>
 
 <a class="skip" href="#main">본문 바로가기</a>
@@ -358,24 +385,27 @@ button{font:inherit;letter-spacing:inherit}
 <button type="button" data-mode="direct" aria-pressed="false">조건 직접 입력</button>
 </div>
 </div>
-<div class="hero-panels" id="heroPanels">
-<div class="search-wrap" id="bondPanel">
-<form class="search" id="bondForm" role="search" aria-label="계산할 채권 찾기" novalidate>
+<div class="hero-board" id="heroPanels">
+<div class="finder">
+<section class="finder-bond" id="bondPanel" aria-label="채권 찾기와 목록">
+<form class="finder-search" id="bondForm" role="search" aria-label="계산할 채권 찾기" novalidate>
 <svg class="icon"><use href="#i-search"/></svg>
 <label class="sr-only" for="heroQuery">채권 찾기</label>
-<input id="heroQuery" type="search" placeholder="종목명 또는 ISIN 검색" autocomplete="off" aria-controls="heroMatches" aria-expanded="false">
-<div class="picked" id="heroPicked" hidden><span class="picked-tag"></span><strong></strong><span class="picked-sub"></span></div>
-<button type="button" class="icon-btn" id="heroClear" aria-label="고른 종목 지우기" hidden><svg class="icon"><use href="#i-close"/></svg></button>
+<input id="heroQuery" type="search" placeholder="종목명 또는 ISIN 검색" maxlength="60" autocomplete="off" aria-controls="bondList" aria-describedby="bondCount">
+<small class="finder-count" id="bondCount" aria-live="polite"></small>
+<button type="button" class="finder-clear" id="bondQueryClear" aria-label="검색어 지우기" hidden><svg class="icon"><use href="#i-close"/></svg></button>
 </form>
-<div class="matches" id="heroMatches" hidden>
-<p class="matches-head" id="heroMatchHead">검색 결과</p>
-<ul id="heroMatchList" aria-label="검색 결과"></ul>
-<div class="matches-empty" id="heroNoMatch" hidden><span></span><button type="button" class="btn-line" data-mode="direct">조건 직접 입력으로 계산하기</button></div>
+<div class="finder-body">
+<div class="bond-list" id="bondList" role="region" aria-label="채권 목록" tabindex="0">
+<div class="bond-list-sticky" id="bondListSticky" aria-hidden="true" hidden><b></b><small></small></div>
+<ul class="bond-list-space" id="bondListRows" aria-label="채권 목록"></ul>
+<div class="bond-list-note" id="bondListNote"><span>채권 목록을 불러오는 중이에요.</span><button type="button" class="btn-line" id="bondListDirect" data-mode="direct" hidden>조건 직접 입력으로 계산하기</button></div>
 </div>
+<nav class="initials" id="bondInitials" aria-label="초성으로 이동"></nav>
 </div>
-<form class="direct calc" id="calcForm" aria-label="매입 조건" novalidate>
-<div class="terms" id="directPanel" hidden>
-<div class="kind-row"><span id="kindLabel">이자 방식</span><div class="kinds" role="group" aria-labelledby="kindLabel">
+</section>
+<section class="finder-direct" id="directPanel" aria-label="조건 직접 입력" hidden>
+<div><span class="kind-label" id="kindLabel">이자 방식</span><div class="kinds" role="group" aria-labelledby="kindLabel">
 <button type="button" data-kind="COUPON" aria-pressed="true">이표채</button>
 <button type="button" data-kind="SIMPLE_AT_MATURITY" aria-pressed="false">단리채</button>
 <button type="button" data-kind="COMPOUND" aria-pressed="false">복리채</button>
@@ -383,12 +413,18 @@ button{font:inherit;letter-spacing:inherit}
 <button type="button" data-kind="DISCOUNT" aria-pressed="false">할인채</button>
 </div></div>
 <div class="fields">
-<div class="field" id="rateField"><label for="heroRate">표면금리</label><div class="field-box"><input id="heroRate" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
-<div class="field" id="cycleField"><label for="heroCycle">이자 주기</label><div class="field-box"><select id="heroCycle"><option value="1">1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option></select></div></div>
-<div class="field" id="issuePriceField" hidden><label for="heroIssuePrice">발행 단가 (선택)</label><div class="field-box"><input id="heroIssuePrice" inputmode="numeric" autocomplete="off" placeholder="모르면 비워 두기"><span>원</span></div></div>
-<div class="field"><label for="heroIssueDate">발행일</label><div class="field-box"><input id="heroIssueDate" type="date"></div></div>
-<div class="field"><label for="heroMaturityDate">만기일</label><div class="field-box"><input id="heroMaturityDate" type="date"></div></div>
+<div class="field" id="rateField"><label for="heroRate">표면금리</label><div class="field-box"><input id="heroRate" form="calcForm" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
+<div class="field" id="cycleField"><label for="heroCycle">이자 주기</label><div class="field-box"><select id="heroCycle" form="calcForm"><option value="1">1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option></select></div></div>
+<div class="field" id="issuePriceField" hidden><label for="heroIssuePrice">발행 단가 (선택)</label><div class="field-box"><input id="heroIssuePrice" form="calcForm" inputmode="numeric" autocomplete="off" placeholder="모르면 비워 두기"><span>원</span></div></div>
+<div class="field"><label for="heroIssueDate">발행일</label><div class="field-box"><input id="heroIssueDate" form="calcForm" type="date"></div></div>
+<div class="field"><label for="heroMaturityDate">만기일</label><div class="field-box"><input id="heroMaturityDate" form="calcForm" type="date"></div></div>
 </div>
+</section>
+</div>
+<form class="calc" id="calcForm" aria-label="채권 정보와 매입 조건" novalidate>
+<div class="bond-info">
+<div class="bond-empty" id="heroEmpty"><span class="bond-empty-icon"><svg class="icon"><use href="#i-search"/></svg></span><strong>계산할 채권을 골라 주세요</strong><span class="bond-empty-sub">검색하거나 목록에서 고르면 여기에 나와요</span></div>
+<div class="picked" id="heroPicked" hidden><span class="picked-tag"></span><strong></strong><span class="picked-sub"></span><button type="button" class="icon-btn" id="heroClear" aria-label="고른 종목 지우기" hidden><svg class="icon"><use href="#i-close"/></svg></button></div>
 </div>
 <div class="field buy-budget"><label for="heroBudget">투자 금액</label><div class="field-box"><input id="heroBudget" class="num" inputmode="numeric" autocomplete="off" value="10,000,000"><span>원</span></div></div>
 <div class="amounts" role="group" aria-label="투자 금액 빠르게 고르기">
@@ -526,7 +562,7 @@ button{font:inherit;letter-spacing:inherit}
 </div>
 </footer>
 
-<script src="home.js?v=home-20261206-1"></script>
+<script src="home.js?v=home-20261208-1"></script>
 <script src="acquisition.js?v=acquisition-20261206-1"></script>
 <script src="acquisition-config.js?v=acquisition-20261206-1"></script>
 <script src="posthog-acquisition.js?v=acquisition-20261206-1"></script>

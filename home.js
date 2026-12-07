@@ -14,14 +14,22 @@
   var SEARCH_LIMIT = 10;
   var SEARCH_DELAY_MS = 250;
   var REQUEST_TIMEOUT_MS = 10000;
-  var PANEL_MS = 320;
-  var PANEL_FADE_MS = 220;
+  var LIST_PATH = '/bond-list';
+  var LIST_TIMEOUT_MS = 20000;
+  var LIST_DB = 'chaeda-web';
+  var LIST_STORE = 'bond-list';
+  var LIST_KEY = 'current';
+  var LIST_FORMAT = 1;
+  var INITIALS = ['#', 'ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  var CHOSEONG_GROUP = [1, 1, 2, 3, 3, 4, 5, 6, 6, 7, 7, 8, 9, 9, 10, 11, 12, 13, 14];
+  var ROW_HEAD = 24;
+  var ROW_ITEM = 48;
+  var ROW_OVERSCAN = 6;
   var MAX_BUDGET = 100000000000;
   var AMOUNT_WON = [500000, 1000000, 5000000, 10000000];
    
   var DEFAULT_PRICE = 10000;
   var MAX_PRICE = 1000000;
-  var PLACEHOLDER = { bond: '종목명 또는 ISIN 검색', direct: '종목을 찾으면 아래 조건을 채워 줘요 (선택)' };
   var EDITED_PRICE_HINT = '직접 넣은 단가예요. 날짜를 바꿔도 다시 채우지 않아요.';
   var SEARCH_FAILED = '검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
    
@@ -218,6 +226,145 @@
     return params.toString();
   }
 
+  function initialGroup(name) {
+    var code = String(name || '').charCodeAt(0);
+    if (!(code >= 0xAC00 && code <= 0xD7A3)) return 0;
+    return CHOSEONG_GROUP[Math.floor((code - 0xAC00) / 588)];
+  }
+
+  function normalizeQuery(text) {
+    return String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '');
+  }
+
+  function parseBondList(text) {
+    var body;
+    try {
+      body = typeof text === 'string' ? JSON.parse(text) : text;
+    } catch (error) {
+      return null;
+    }
+    if (!body || typeof body.version !== 'string' || !body.version || !Array.isArray(body.items)) return null;
+    return { version: body.version, items: body.items };
+  }
+
+  function prepareBonds(items) {
+    var bonds = [];
+    (items || []).forEach(function (item) {
+      if (!Array.isArray(item) || !/^[A-Z0-9]{12}$/.test(item[0])) return;
+      var name = item[1] ? String(item[1]) : item[0];
+      bonds.push({
+        isin: item[0], name: name, issuer: item[2] ? String(item[2]) : '',
+        rate: item[3] != null && item[3] !== '' ? Number(item[3]) : null, maturity: item[4] ? String(item[4]) : '',
+        group: initialGroup(name), key: normalizeQuery(name), isinKey: item[0].toLowerCase(), order: bonds.length
+      });
+    });
+    return bonds.sort(function (a, b) { return a.group - b.group || a.order - b.order; });
+  }
+
+  function filterBonds(bonds, query) {
+    var q = normalizeQuery(query);
+    if (!q) return bonds;
+    return bonds.filter(function (bond) { return bond.key.indexOf(q) !== -1 || bond.isinKey.indexOf(q) !== -1; });
+  }
+
+  function layoutBonds(bonds) {
+    var rows = [];
+    var tops = [];
+    var heads = INITIALS.map(function () { return -1; });
+    var counts = INITIALS.map(function () { return 0; });
+    var y = 0;
+    var last = -1;
+    bonds.forEach(function (bond) {
+      counts[bond.group] += 1;
+      if (bond.group !== last) {
+        heads[bond.group] = rows.length;
+        rows.push({ head: bond.group });
+        tops.push(y);
+        y += ROW_HEAD;
+        last = bond.group;
+      }
+      rows.push({ bond: bond });
+      tops.push(y);
+      y += ROW_ITEM;
+    });
+    return { rows: rows, tops: tops, heads: heads, counts: counts, height: y };
+  }
+
+  function rowAtOffset(layout, offset) {
+    var lo = 0;
+    var hi = layout.rows.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (layout.tops[mid] <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  function bondMeta(bond) {
+    return [
+      bond.issuer || null,
+      bond.rate != null && isFinite(bond.rate) ? '연 ' + bond.rate + '%' : null,
+      bond.maturity ? '만기 ' + dotDate(bond.maturity) : null
+    ].filter(Boolean).join(' · ');
+  }
+
+  function directSummary(input) {
+    var rate = numberOf(input.rate);
+    var issuePrice = String(input.issuePrice || '').trim();
+    return [
+      input.kind !== 'DISCOUNT' && rate > 0 ? '연 ' + rate + '%' : null,
+      input.kind === 'DISCOUNT' && issuePrice ? '발행 단가 ' + issuePrice + '원' : null,
+      isIsoDate(input.issueDate) ? '발행 ' + dotDate(input.issueDate) : null,
+      isIsoDate(input.maturityDate) ? '만기 ' + dotDate(input.maturityDate) : null
+    ].filter(Boolean).join(' · ');
+  }
+
+  function withListStore(win, mode, work) {
+    return new Promise(function (resolve) {
+      var open = null;
+      try {
+        open = win.indexedDB ? win.indexedDB.open(LIST_DB, 1) : null;
+      } catch (error) {
+        open = null;
+      }
+      if (!open) { resolve(null); return; }
+      open.onupgradeneeded = function () {
+        if (!open.result.objectStoreNames.contains(LIST_STORE)) open.result.createObjectStore(LIST_STORE);
+      };
+      open.onerror = function () { resolve(null); };
+      open.onblocked = function () { resolve(null); };
+      open.onsuccess = function () {
+        var db = open.result;
+        var finish = function (value) {
+          try { db.close(); } catch (error) { value = value || null; }
+          resolve(value);
+        };
+        try {
+          var tx = db.transaction(LIST_STORE, mode);
+          var req = work(tx.objectStore(LIST_STORE));
+          tx.oncomplete = function () { finish(req.result); };
+          tx.onerror = function () { finish(null); };
+          tx.onabort = function () { finish(null); };
+        } catch (error) {
+          finish(null);
+        }
+      };
+    });
+  }
+
+  function readCachedList(win) {
+    return withListStore(win, 'readonly', function (store) { return store.get(LIST_KEY); }).then(function (record) {
+      return record && record.format === LIST_FORMAT && typeof record.version === 'string' && typeof record.body === 'string' ? record : null;
+    });
+  }
+
+  function saveCachedList(win, version, body) {
+    return withListStore(win, 'readwrite', function (store) {
+      return store.put({ format: LIST_FORMAT, version: version, body: body, savedAt: Date.now() }, LIST_KEY);
+    });
+  }
+
   function mount(win) {
     var doc = win.document;
     if (!feedbackHost(win.location.hostname)) {
@@ -233,9 +380,13 @@
     var $ = function (id) { return doc.getElementById(id); };
     if (!$('heroInput')) return;
     var apiBase = apiBaseForHost(win.location.hostname);
-     
-    var state = { mode: 'bond', kind: 'COUPON', bond: null, matches: [], dateEdited: false, priceEdited: false };
+    var state = { mode: 'bond', kind: 'COUPON', bond: null, dateEdited: false, priceEdited: false };
+    var list = { bonds: null, version: '', failed: false, shown: [], layout: null, windowKey: '' };
+    var listView = $('bondList');
+    var rowsView = $('bondListRows');
+    var frame = 0;
     var searchTimer = null;
+    var trackTimer = null;
     var searchController = null;
     var detailController = null;
     var detailPending = false;
@@ -258,6 +409,16 @@
       Object.keys(props || {}).forEach(function (key) { node[key] = props[key]; });
       (children || []).forEach(function (child) { node.append(child); });
       return node;
+    }
+
+    function checkIcon() {
+      var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      var use = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
+      svg.setAttribute('class', 'icon');
+      svg.setAttribute('aria-hidden', 'true');
+      use.setAttribute('href', '#i-check');
+      svg.append(use);
+      return svg;
     }
 
     function request(url, controller) {
@@ -287,43 +448,234 @@
       };
     }
 
-    var reduceMotion = win.matchMedia ? win.matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
-    var panelAnim = null;
+    var initialButtons = INITIALS.map(function (letter, group) {
+      var button = make('button', { type: 'button', textContent: letter, disabled: true });
+      button.setAttribute('aria-label', (group === 0 ? '숫자·영문' : letter) + ' 묶음으로 이동');
+      button.addEventListener('click', function () { jumpTo(group); });
+      return button;
+    });
+    $('bondInitials').replaceChildren.apply($('bondInitials'), initialButtons);
 
-     
-     
-    function animatePanels(change, shown) {
-      var box = $('heroPanels');
-      var from = box.getBoundingClientRect().height;
-      if (panelAnim) panelAnim.cancel();
-      change();
-      var to = box.getBoundingClientRect().height;
-      if (reduceMotion.matches || !box.animate || Math.abs(from - to) < 1) return;
-      box.classList.add('is-animating');
-      var anim = box.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: PANEL_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      panelAnim = anim;
-      if (shown) shown.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: PANEL_FADE_MS, delay: 60, easing: 'ease-out', fill: 'backwards' });
-      var done = function () {
-        if (panelAnim !== anim) return;
-        box.classList.remove('is-animating');
-        panelAnim = null;
-      };
-      anim.finished.then(done, done);
+    function setNote(text, offerDirect) {
+      $('bondListNote').hidden = !text;
+      $('bondListNote').querySelector('span').textContent = text || '';
+      $('bondListDirect').hidden = !offerDirect;
+    }
+
+    function noMatchText(query) {
+      return '‘' + query.trim() + '’에 맞는 종목이 없어요. 종목명이나 ISIN을 다시 확인해 주세요.';
+    }
+
+    function showBonds(bonds, keepScroll) {
+      list.shown = bonds;
+      list.layout = layoutBonds(bonds);
+      list.windowKey = '';
+      rowsView.style.height = list.layout.height + 'px';
+      initialButtons.forEach(function (button, group) { button.disabled = list.layout.heads[group] < 0; });
+      if (!keepScroll) listView.scrollTop = 0;
+      $('bondCount').textContent = bonds.length || list.bonds ? formatWon(bonds.length) + '개' : '';
+      renderRows(true);
+    }
+
+    function rowNode(layout, index) {
+      var row = layout.rows[index];
+      var item = make('li');
+      item.style.top = layout.tops[index] + 'px';
+      if (row.head != null) {
+        item.className = 'bond-list-head';
+        item.append(make('b', { textContent: INITIALS[row.head] }), make('small', { textContent: formatWon(layout.counts[row.head]) + '개' }));
+        return item;
+      }
+      var bond = row.bond;
+      var button = make('button', { type: 'button', className: 'bond-row' }, [
+        make('span', {}, [make('strong', { textContent: bond.name }), make('small', { textContent: bondMeta(bond) })]),
+        checkIcon()
+      ]);
+      button.dataset.row = String(index);
+      button.setAttribute('aria-pressed', String(!!state.bond && state.bond.isin === bond.isin));
+      item.append(button);
+      return item;
+    }
+
+    function renderRows(force) {
+      frame = 0;
+      var layout = list.layout;
+      var sticky = $('bondListSticky');
+      if (!layout || !layout.rows.length) {
+        rowsView.replaceChildren();
+        sticky.hidden = true;
+        return;
+      }
+      var top = listView.scrollTop;
+      var current = rowAtOffset(layout, top);
+      var first = Math.max(0, current - ROW_OVERSCAN);
+      var last = Math.min(layout.rows.length - 1, rowAtOffset(layout, top + (listView.clientHeight || 0)) + ROW_OVERSCAN);
+      var row = layout.rows[current];
+      var group = row.head != null ? row.head : row.bond.group;
+      sticky.hidden = false;
+      sticky.querySelector('b').textContent = INITIALS[group];
+      sticky.querySelector('small').textContent = formatWon(layout.counts[group]) + '개';
+      var key = first + ':' + last;
+      if (!force && key === list.windowKey) return;
+      list.windowKey = key;
+      var active = doc.activeElement;
+      var focused = active && rowsView.contains(active) && active.dataset.row ? active.dataset.row : '';
+      var nodes = [];
+      for (var i = first; i <= last; i++) nodes.push(rowNode(layout, i));
+      rowsView.replaceChildren.apply(rowsView, nodes);
+      if (focused) {
+        var again = rowsView.querySelector('[data-row="' + focused + '"]');
+        (again || listView).focus({ preventScroll: true });
+      }
+    }
+
+    function scheduleRows() {
+      if (!frame) frame = win.requestAnimationFrame(function () { renderRows(false); });
+    }
+
+    function jumpTo(group) {
+      var at = list.layout ? list.layout.heads[group] : -1;
+      if (at < 0) return;
+      listView.scrollTop = list.layout.tops[at];
+      renderRows(true);
+    }
+
+    function focusRow(index) {
+      var layout = list.layout;
+      var view = listView.clientHeight;
+      var top = layout.tops[index];
+      if (top < listView.scrollTop + ROW_HEAD) listView.scrollTop = Math.max(0, top - ROW_HEAD);
+      else if (top + ROW_ITEM > listView.scrollTop + view) listView.scrollTop = top + ROW_ITEM - view;
+      renderRows(true);
+      var target = rowsView.querySelector('[data-row="' + index + '"]');
+      if (target) target.focus({ preventScroll: true });
+    }
+
+    function nextBondRow(from, step) {
+      var rows = list.layout ? list.layout.rows : [];
+      var at = from + step;
+      while (at >= 0 && at < rows.length && !rows[at].bond) at += step;
+      return at >= 0 && at < rows.length ? at : -1;
+    }
+
+    function applyQuery(keepScroll) {
+      var query = $('heroQuery').value;
+      $('bondQueryClear').hidden = !query;
+      if (list.bonds) {
+        var found = filterBonds(list.bonds, query);
+        showBonds(found, keepScroll);
+        setNote(found.length ? '' : noMatchText(query), !found.length);
+        return;
+      }
+      if (list.failed) remoteSearch(query.trim());
+    }
+
+    function remoteSearch(query) {
+      win.clearTimeout(searchTimer);
+      if (searchController) searchController.abort();
+      searchController = null;
+      if (!query) {
+        showBonds([], false);
+        setNote(apiBase ? '채권 목록을 불러오지 못했어요. 종목명이나 ISIN으로 검색해 주세요.' : '이 주소에서는 채권 목록을 불러올 수 없어요.', true);
+        return;
+      }
+      if (!apiBase) return;
+      searchTimer = win.setTimeout(function () {
+        var controller = new win.AbortController();
+        searchController = controller;
+        setNote('찾는 중…', false);
+        request(apiBase + '/bonds?limit=' + SEARCH_LIMIT + '&q=' + encodeURIComponent(query), controller).then(function (res) {
+          if (searchController !== controller) return;
+          if (res.status !== 200 || !res.body || !Array.isArray(res.body.items)) {
+            showBonds([], false);
+            setNote(SEARCH_FAILED, true);
+            track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
+            return;
+          }
+          var found = prepareBonds(res.body.items.map(function (item) {
+            return [item.isinCode, item.bondName, item.issuerName, item.couponRate, item.maturityDate];
+          }));
+          showBonds(found, false);
+          setNote(found.length ? '' : noMatchText(query), !found.length);
+          track('web_calc_search', { placement: 'hero', result: found.length ? 'has_results' : 'empty' }, { once: true });
+        }, function () {
+          if (searchController !== controller) return;
+          showBonds([], false);
+          setNote(SEARCH_FAILED, true);
+          track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
+        });
+      }, SEARCH_DELAY_MS);
+    }
+
+    function trackSearch() {
+      win.clearTimeout(trackTimer);
+      if (!list.bonds) return;
+      trackTimer = win.setTimeout(function () {
+        if (!$('heroQuery').value.trim() || !list.bonds) return;
+        track('web_calc_search', { placement: 'hero', result: list.shown.length ? 'has_results' : 'empty' }, { once: true });
+      }, SEARCH_DELAY_MS * 2);
+    }
+
+    function useList(parsed) {
+      list.bonds = prepareBonds(parsed.items);
+      list.version = parsed.version;
+      list.failed = false;
+      win.clearTimeout(searchTimer);
+      if (searchController) searchController.abort();
+      searchController = null;
+      applyQuery(true);
+    }
+
+    function fetchList() {
+      var controller = new win.AbortController();
+      var timer = win.setTimeout(function () { controller.abort(); }, LIST_TIMEOUT_MS);
+      return win.fetch(apiBase + LIST_PATH, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Accept: 'application/json' } })
+        .then(function (response) {
+          if (response.status !== 200) throw new Error('bond list ' + response.status);
+          return response.text();
+        })
+        .finally(function () { win.clearTimeout(timer); });
+    }
+
+    function loadList() {
+      if (!apiBase) {
+        list.failed = true;
+        applyQuery(false);
+        return;
+      }
+      var cached = readCachedList(win).then(function (record) {
+        var parsed = record ? parseBondList(record.body) : null;
+        if (parsed && !list.bonds) useList(parsed);
+        return parsed ? record : null;
+      });
+      fetchList().then(function (text) {
+        var parsed = parseBondList(text);
+        if (!parsed) throw new Error('bond list format');
+        if (parsed.version !== list.version) useList(parsed);
+        return cached.then(function (record) {
+          if (!record || record.version !== parsed.version) return saveCachedList(win, parsed.version, text);
+          return null;
+        });
+      }).catch(function () {
+        return cached.then(function () {
+          if (list.bonds) return;
+          list.failed = true;
+          applyQuery(false);
+        });
+      });
     }
 
     function setMode(mode) {
       if (state.mode === mode) return;
       state.mode = mode;
       setPressed('.mode [data-mode]', function (b) { return b.dataset.mode === mode; });
-      animatePanels(function () {
-        $('directPanel').hidden = mode !== 'direct';
-        if (mode === 'direct' && state.bond && state.bond.detail && !state.bond.termsApplied) fillTerms(state.bond);
-      }, mode === 'direct' ? $('directPanel') : null);
-      $('heroQuery').placeholder = PLACEHOLDER[mode];
-      closeMatches();
+      $('bondPanel').hidden = mode !== 'bond';
+      $('directPanel').hidden = mode !== 'direct';
+      if (mode === 'direct' && state.bond && state.bond.detail && !state.bond.termsApplied) fillTerms(state.bond);
       setError('');
-      renderPicked();
+      renderInfo();
       syncPurchase();
+      if (mode === 'bond') renderRows(true);
     }
 
     function applyKind(kind, usePreset) {
@@ -341,7 +693,6 @@
       $('heroMaturityDate').value = meta.preset.maturityDate;
     }
 
-     
     function fillTerms(bond) {
       var d = bond.detail;
       bond.termsApplied = true;
@@ -359,71 +710,24 @@
       bond.filled = true;
     }
 
-    function closeMatches() {
-      $('heroMatches').hidden = true;
-      $('heroQuery').setAttribute('aria-expanded', 'false');
-    }
-
-    function showMatches(head, items, emptyMessage) {
-      state.matches = items || [];
-      $('heroMatchHead').textContent = head;
-      $('heroMatchList').replaceChildren.apply($('heroMatchList'), state.matches.map(function (item) {
-        var button = make('button', { type: 'button' }, [make('strong', { textContent: item.bondName || item.isinCode }), make('span', { textContent: matchSub(item) })]);
-        button.addEventListener('click', function () { pickBond(item); });
-        return make('li', {}, [button]);
-      }));
-      $('heroMatchList').hidden = !state.matches.length;
-      $('heroNoMatch').hidden = !emptyMessage;
-      $('heroNoMatch').querySelector('span').textContent = emptyMessage || '';
-      $('heroMatches').hidden = false;
-      $('heroQuery').setAttribute('aria-expanded', 'true');
-    }
-
-    function search() {
-      var q = $('heroQuery').value.trim();
-      win.clearTimeout(searchTimer);
-      if (searchController) searchController.abort();
-      searchController = null;
-      if (!q) { closeMatches(); return; }
-      searchTimer = win.setTimeout(function () {
-        if (!apiBase) { showMatches('검색 결과', [], '이 주소에서는 검색 서버에 연결할 수 없어요.'); return; }
-        var controller = new win.AbortController();
-        searchController = controller;
-        showMatches('찾는 중…', [], '');
-        request(apiBase + '/bonds?limit=' + SEARCH_LIMIT + '&q=' + encodeURIComponent(q), controller).then(function (res) {
-          if (searchController !== controller) return;
-          if (res.status !== 200 || !res.body || !Array.isArray(res.body.items)) {
-            showMatches('검색 결과', [], SEARCH_FAILED);
-            track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
-            return;
-          }
-          var items = res.body.items;
-          showMatches(items.length ? '검색 결과 ' + formatWon(res.body.totalCount || items.length) + '건' : '검색 결과', items, items.length ? '' : '‘' + q + '’에 맞는 종목이 없어요.');
-          track('web_calc_search', { placement: 'hero', result: items.length ? 'has_results' : 'empty' }, { once: true });
-        }, function () {
-          if (searchController !== controller) return;
-          showMatches('검색 결과', [], SEARCH_FAILED);
-          track('web_calc_search', { placement: 'hero', result: 'error' }, { once: true });
-        });
-      }, SEARCH_DELAY_MS);
-    }
-
-    function renderPicked() {
+    function renderInfo() {
       var b = state.bond;
+      var direct = state.mode === 'direct';
+      var shown = direct || !!b;
       var picked = $('heroPicked');
-      picked.hidden = !b;
-      $('heroClear').hidden = !b;
-      $('heroQuery').hidden = !!b;
-      if (!b) return;
-      var tag = state.mode === 'direct' && b.filled ? '조건 채움' : b.tag;
+      $('heroEmpty').hidden = shown;
+      picked.hidden = !shown;
+      $('heroClear').hidden = direct || !b;
+      if (!shown) return;
+      var filled = direct && b && b.filled;
+      var input = readInput();
+      var tag = direct ? (filled ? '조건 채움' : '직접 입력') : b.tag;
       picked.querySelector('.picked-tag').textContent = tag || '';
       picked.querySelector('.picked-tag').hidden = !tag;
-      picked.querySelector('strong').textContent = b.name;
-      picked.querySelector('.picked-sub').textContent = b.sub;
+      picked.querySelector('strong').textContent = direct && !filled ? kindTag(state.kind, state.kind === 'COUPON' ? input.cycle : null) : b.name;
+      picked.querySelector('.picked-sub').textContent = direct ? directSummary(input) : b.sub;
     }
 
-     
-     
     function loadDetail(bond) {
       if (detailController) detailController.abort();
       detailPending = false;
@@ -448,7 +752,7 @@
             if (state.mode === 'bond') setError(validate(readInput()));
           }
           if (state.mode === 'direct') fillTerms(bond);
-          renderPicked();
+          renderInfo();
           track('web_calc_bond_select', { placement: 'hero', result: bond.unsupported ? 'unsupported' : 'supported', kind: d.interestKind });
         } else {
           track('web_calc_bond_select', { placement: 'hero', result: 'error' });
@@ -462,14 +766,14 @@
       });
     }
 
-    function pickBond(item) {
-      state.bond = { isin: item.isinCode, name: item.bondName || item.isinCode, sub: matchSub(item), tag: '', issueDate: null, maturityDate: item.maturityDate || null, detail: null };
+    function pickBond(entry) {
+      if (state.bond && state.bond.isin === entry.isin) return;
+      var item = { isinCode: entry.isin, bondName: entry.name, couponRate: entry.rate, maturityDate: entry.maturity || null };
+      state.bond = { isin: item.isinCode, name: item.bondName, sub: matchSub(item), tag: '', issueDate: null, maturityDate: item.maturityDate, detail: null };
       state.priceEdited = false;
-      $('heroQuery').value = '';
-      closeMatches();
       setError('');
-      renderPicked();
-      $('heroClear').focus();
+      renderInfo();
+      renderRows(true);
       setPriceHint('종목 정보를 확인하는 중…');
       loadDetail(state.bond);
     }
@@ -478,13 +782,13 @@
       state.bond = null;
       if (detailController) detailController.abort();
       detailPending = false;
-      renderPicked();
+      renderInfo();
+      renderRows(true);
       setError('');
       syncPurchase();
       $('heroQuery').focus();
     }
 
-     
     function priceBond() {
       if (!state.bond) return null;
       return state.mode === 'bond' || state.bond.filled ? state.bond : null;
@@ -495,7 +799,6 @@
       return { issueDate: $('heroIssueDate').value, maturityDate: $('heroMaturityDate').value };
     }
 
-     
     function syncPurchase() {
       var bounds = purchaseBounds();
       var input = $('heroPurchaseDate');
@@ -519,7 +822,6 @@
       priceController = null;
     }
 
-     
     function refreshPrice() {
       stopPriceRequest();
       if (state.priceEdited) { setPriceHint(EDITED_PRICE_HINT); return; }
@@ -531,11 +833,9 @@
         setPriceHint('');
         return;
       }
-       
       var bounds = purchaseBounds();
       if (purchaseRangeError(date, bounds.issueDate, bounds.maturityDate)) { setPriceHint(''); return; }
       if (!apiBase) { showDayPrice(date, { failed: true }); return; }
-       
       var accruedApplies = bond.detail ? !!bond.detail.accruedInterestApplies : true;
       var key = bond.isin + '|' + date + '|' + accruedApplies;
       if (priceCache[key]) { showDayPrice(date, priceCache[key]); return; }
@@ -586,15 +886,15 @@
       button.addEventListener('click', function () {
         if (state.mode !== button.dataset.mode) track('web_calc_mode_change', { placement: 'hero', mode: button.dataset.mode === 'bond' ? 'search' : 'direct' });
         setMode(button.dataset.mode);
-        if (button.dataset.mode === 'direct' && button.closest('#heroMatches')) $('heroRate').focus();
+        if (button.id === 'bondListDirect') $('heroRate').focus();
       });
     });
     doc.querySelectorAll('.kinds [data-kind]').forEach(function (button) {
       button.addEventListener('click', function () {
-         
-        if (state.bond && state.bond.filled) { state.bond.filled = false; renderPicked(); }
+        if (state.bond && state.bond.filled) state.bond.filled = false;
         applyKind(button.dataset.kind, true);
         setError('');
+        renderInfo();
         syncPurchase();
       });
     });
@@ -614,17 +914,54 @@
       }
       syncAmountChips();
     });
-    $('heroQuery').addEventListener('input', function () { setError(''); search(); });
-    $('heroQuery').addEventListener('keydown', function (event) { if (event.key === 'Escape') closeMatches(); });
-    doc.addEventListener('click', function (event) { if (!$('bondPanel').contains(event.target)) closeMatches(); });
-    $('heroClear').addEventListener('click', clearPick);
-     
+    $('heroQuery').addEventListener('input', function () {
+      setError('');
+      applyQuery(false);
+      trackSearch();
+    });
+    $('heroQuery').addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && $('heroQuery').value) {
+        event.preventDefault();
+        $('heroQuery').value = '';
+        applyQuery(false);
+      } else if (event.key === 'ArrowDown') {
+        var first = nextBondRow(-1, 1);
+        if (first < 0) return;
+        event.preventDefault();
+        listView.scrollTop = 0;
+        focusRow(first);
+      }
+    });
+    $('bondQueryClear').addEventListener('click', function () {
+      $('heroQuery').value = '';
+      applyQuery(false);
+      $('heroQuery').focus();
+    });
     $('bondForm').addEventListener('submit', function (event) {
       event.preventDefault();
-      if (!$('heroMatches').hidden && state.matches.length === 1) pickBond(state.matches[0]);
+      if (list.shown.length === 1) pickBond(list.shown[0]);
     });
+    listView.addEventListener('scroll', scheduleRows, { passive: true });
+    win.addEventListener('resize', scheduleRows);
+    rowsView.addEventListener('click', function (event) {
+      var button = event.target.closest('button[data-row]');
+      var row = button && list.layout ? list.layout.rows[Number(button.dataset.row)] : null;
+      if (row && row.bond) pickBond(row.bond);
+    });
+    rowsView.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      var button = event.target.closest('button[data-row]');
+      if (!button) return;
+      event.preventDefault();
+      var next = nextBondRow(Number(button.dataset.row), event.key === 'ArrowDown' ? 1 : -1);
+      if (next > -1) focusRow(next);
+      else if (event.key === 'ArrowUp') $('heroQuery').focus();
+    });
+    $('heroClear').addEventListener('click', clearPick);
     $('calcForm').addEventListener('submit', submit);
     $('calcForm').addEventListener('input', function () { setError(''); });
+    $('directPanel').addEventListener('input', function () { setError(''); renderInfo(); });
+    $('directPanel').addEventListener('change', renderInfo);
     ['heroIssueDate', 'heroMaturityDate'].forEach(function (id) { $(id).addEventListener('change', syncPurchase); });
     $('heroPurchaseDate').addEventListener('change', function () {
       var value = $('heroPurchaseDate').value;
@@ -646,9 +983,10 @@
       if (isFinite(value)) $('heroPrice').value = formatPrice(value);
     });
     applyKind('COUPON', true);
-    $('heroQuery').placeholder = PLACEHOLDER.bond;
+    renderInfo();
     syncAmountChips();
     syncPurchase();
+    loadList();
   }
 
    
@@ -714,6 +1052,8 @@
     DEFAULT_PRICE: DEFAULT_PRICE, MAX_PRICE: MAX_PRICE,
     feedbackHost: feedbackHost, apiBaseForHost: apiBaseForHost, parseBudget: parseBudget, kindTag: kindTag, matchSub: matchSub,
     todayIso: todayIso, defaultPurchaseDate: defaultPurchaseDate, purchaseRangeError: purchaseRangeError, parsePrice: parsePrice,
-    dayPriceFill: dayPriceFill, dayPriceHint: dayPriceHint, validate: validate, calculatorQuery: calculatorQuery, mount: mount
+    dayPriceFill: dayPriceFill, dayPriceHint: dayPriceHint, validate: validate, calculatorQuery: calculatorQuery, mount: mount,
+    INITIALS: INITIALS, initialGroup: initialGroup, normalizeQuery: normalizeQuery, parseBondList: parseBondList, prepareBonds: prepareBonds,
+    filterBonds: filterBonds, layoutBonds: layoutBonds, rowAtOffset: rowAtOffset, bondMeta: bondMeta, directSummary: directSummary
   };
 });
